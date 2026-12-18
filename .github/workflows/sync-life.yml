@@ -1,0 +1,28 @@
+name: Sync life layer
+on:
+  push:
+    paths:
+      - '.github/life-layer/apply.sh'
+permissions:
+  contents: write
+jobs:
+  apply:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Apply
+        run: python3 .github/life-layer/apply.py
+      - name: Verify and commit
+        run: |
+          set -e
+          size=$(stat -c%s encore_record_label_tycoon.html)
+          sha=$(sha256sum encore_record_label_tycoon.html | cut -d' ' -f1)
+          echo "size=$size sha=$sha"
+          test "$size" = "105984"
+          test "$sha" = "83909cfaaf02295b6813bff6c0155fdcf05059459f147b73c08937a576766f92"
+          rm -rf .github/life-layer .github/workflows/sync-life.yml
+          git config user.name "Freebuff"
+          git config user.email "freebuff@users.noreply.github.com"
+          git add -A
+          git commit -m "Add BitLife-style life layer: age-up events with choices, founder health and lifespan, artist relationships, achievements"
+          git push
