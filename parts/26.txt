@@ -1,0 +1,13 @@
+// Trend-aware releases: trend boosts demand; being out of step slightly reduces it.
+const _launchEncore=launch;
+launch=function(r){const before=S.cash;_launch(r);const factor=r.a.gn===S.trend?1+.10*S.trendStrength:.96;const alb=S.albs[S.albs.length-1];if(alb){const bonus=Math.round(alb.c*(factor-1));alb.c+=bonus;const rev=Math.round(bonus*10*(1-alb.r/100)*(1-PT()/100));S.cash+=rev;S.tot+=rev;if(bonus)say("Trend effect: "+(factor>1?"the genre is hot":"the market cooled")+". Additional catalog impact "+M(rev)+".",factor>1?"good":"ev");}};
+const _singleEncore=single;
+single=function(a,s){const cashBefore=S.cash;_singleEncore(a,s);if(a.gn===S.trend){const boost=Math.round(Math.max(0,S.cash-cashBefore)*(.06*S.trendStrength));S.cash+=boost;S.tot+=boost;if(boost)say("The "+S.trend+" trend helped the single: +"+M(boost)+".","good");}};
+const _tourEncore=tour;
+tour=function(a,auto){const before=S.cash;_tourEncore(a,auto);if(S.touring&&S.cash>before){const bonus=Math.round((S.cash-before)*.15);S.cash+=bonus;S.tot+=bonus;say("Touring division added +"+M(bonus)+" in improved margins.","good");}};
+// Add personality context to prospects and artist roster labels.
+const _panelForLabels=panel;
+// Ensure state is persisted after every meaningful UI refresh, including event callbacks.
+window.addEventListener("beforeunload",saveGame);
+
+</script></body></html>
