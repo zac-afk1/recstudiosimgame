@@ -1,0 +1,7 @@
+let chosenSymbol="✦",chosenColor="#e0245e",chosenShape="rounded",chosenFont="modern";
+function updateLogoPreview(){const label=document.querySelector("#labelName").value.trim()||((document.querySelector("#name").value.trim()||"YOUR NAME")+" RECORDS");document.querySelector("#previewName").textContent=label.toUpperCase();document.querySelector("#previewMark").textContent=chosenSymbol;document.querySelector("#logoPreview").style.setProperty("--logo-accent",chosenColor);document.querySelector("#logoPreview").dataset.shape=chosenShape;document.querySelector("#logoPreview").dataset.font=chosenFont}
+document.querySelector("#name").addEventListener("input",()=>{if(!document.querySelector("#labelName").dataset.edited)updateLogoPreview()});
+document.querySelector("#labelName").addEventListener("input",e=>{e.target.dataset.edited="1";updateLogoPreview()});
+document.querySelectorAll(".logo-option").forEach(b=>b.addEventListener("click",()=>{document.querySelectorAll(".logo-option").forEach(x=>x.classList.remove("selected"));b.classList.add("selected");chosenSymbol=b.dataset.symbol;updateLogoPreview()}));
+document.querySelectorAll(".color-option").forEach(b=>b.addEventListener("click",()=>{document.querySelectorAll(".color-option").forEach(x=>x.classList.remove("selected"));b.classList.add("selected");chosenColor=b.dataset.color;updateLogoPreview()}));
+updateLogoPreview();
