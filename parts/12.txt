@@ -1,8 +1,0 @@
-function artMenu(a){const sgl=a.sg.filter(x=>x.sg&&!x.v).length;modal(a.n+(a.p?" (you)":"")+" · "+a.gn+"\nTalent "+a.t+" · Fame "+Math.round(a.f)+" · Fans "+K(a.fa)+" · Happy "+a.h+"\nSongs in vault: "+a.sg.length+(a.p?"":"\nKeeps "+a.r+"% · contract "+a.y+"/"+a.L+(a.e?" · EXPIRED":"")),[
-["🎙 Songwriting session ("+M(T().rec*.2)+"+, 1-2 months)",()=>sess(a)],
-["💿 Record album: pick songs ("+M(T().rec)+", 2 months, then a rollout)",()=>{if(S.ro.some(x=>x.a==a)){say("Finish the current album rollout first.","bad");render()}else if(a.sg.length<6){say("You need 6+ songs in the vault. Write more first.","bad");render()}else pickS(a,"alb")}],
-["🎵 Release a single ("+M(Math.round(T().rec*.3))+", 1 month)",()=>{if(!a.sg.length){say("No songs yet.","bad");render()}else pickS(a,"sgl")}],
-["🎬 Music video ("+M(Math.round(T().rec*2.5))+(sgl?"":", needs a released single")+")",()=>{if(!sgl){say("Release a single first.","bad");render()}else pickS(a,"vid")}],
-...(S.ro.some(x=>x.a==a)?[["📣 Manage album rollout",()=>roMenu(a)]]:[]),["🚌 Tour (2 months, crowds follow your fans)",()=>{if(use(2))tour(a);render()}],
-["🎓 Develop ("+M(T().dev)+(a.d?", done this year":"")+")",()=>{if(a.d||S.cash<T().dev)say(a.d?"Already trained this year.":"Not enough cash.","bad");else{S.cash-=T().dev;a.d=1;const g=R(4,8)+Math.floor(QB()/4)+CL("vox")*2;a.t=Math.min(100,a.t+g);a.h=Math.min(100,a.h+3);say(a.n+" improved: talent +"+g+".")}render()}],
-...(a.p?[]:[["🤝 Renegotiate contract",()=>nego(a,1)],["Release from label",()=>{S.arts.splice(S.arts.indexOf(a),1);say("You released "+a.n+" from their contract.");render()}]]),["Close",()=>{}]])}

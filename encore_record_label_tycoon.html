@@ -1,0 +1,397 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Encore: Record Label Tycoon</title>
+<meta name="claude:search" content="A BitLife-style record label tycoon. Start with a closet studio and yourself as the first artist, scout and sign talent with negotiation sliders, write and rate songs with hired writers, producers and a top 50 collab ladder, release singles and music videos, run multi-month album rollouts, build a realistic recording studio, grow fans and streaming revenue, hire engineers, producers and staff, upgrade to a corporate label, and chart albums to Silver, Gold, Platinum and Diamond. Year-by-year label management sim.">
+<style>
+:root{--bg:#f4f1ec;--card:#fff;--ink:#1c1a24;--mute:#6d6a78;--line:#e2ded5;--acc:#e0245e;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#13111a;--card:#1f1c2b;--ink:#f2effa;--mute:#a49fb6;--line:#343043}}
+:root[data-theme="dark"]{--bg:#13111a;--card:#1f1c2b;--ink:#f2effa;--mute:#a49fb6;--line:#343043}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--ink);font:15px/1.4 system-ui,-apple-system,"Segoe UI",sans-serif}
+.app{max-width:520px;margin:0 auto;height:100%;position:relative}
+[hidden]{display:none!important}
+button{font:inherit;color:inherit;cursor:pointer}
+.setup{padding:28px 20px;display:flex;flex-direction:column;gap:14px}
+h1{margin:0;font-size:38px;letter-spacing:3px;color:var(--acc)}
+.setup p{margin:0;color:var(--mute)}
+input[type=text]{font:inherit;padding:12px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink)}
+.go,.age{background:var(--acc);color:#fff;border:0;border-radius:14px;padding:14px;font-weight:700;font-size:16px}
+.age small{font-weight:400;opacity:.85;margin-left:6px}
+.age:disabled{opacity:.5}
+#game{display:flex;flex-direction:column;height:100%}
+header{display:flex;justify-content:space-between;align-items:center;padding:10px 14px;border-bottom:1px solid var(--line)}
+header span{display:block;color:var(--mute);font-size:13px}
+#cash{font-weight:700;font-variant-numeric:tabular-nums}.neg{color:var(--acc)}
+.bars{padding:8px 14px;display:grid;grid-template-columns:1fr 1fr;gap:5px 14px}
+.b{display:grid;grid-template-columns:52px 1fr 30px;align-items:center;gap:6px;font-size:12px}
+.b i{height:8px;border-radius:4px;background:var(--line);overflow:hidden}
+.b u{display:block;height:100%;transition:width .3s}
+.b em{font-style:normal;text-align:right;color:var(--mute)}
+.log{flex:1;overflow-y:auto;padding:8px 14px;display:flex;flex-direction:column;gap:6px}
+.lg{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:8px 10px;flex:none}
+.lg.yr{background:none;border:0;padding:6px 0 0;font-weight:700;color:var(--mute)}
+.lg.good{border-left:4px solid #22c55e}.lg.bad{border-left:4px solid var(--acc)}.lg.ev{border-left:4px solid #f5b301}.lg.star{border-left:4px solid #8b5cf6;font-weight:600}
+.dock{padding:8px 14px 12px;border-top:1px solid var(--line);display:grid;gap:8px}
+.tabs{display:flex;overflow-x:auto;gap:1px}
+.tabs button{flex:none;padding:7px 11px;border:0;border-bottom:3px solid var(--line);background:none;font-size:12px}
+.tabs button.on{border-color:var(--acc);font-weight:700}
+.panel{display:grid;grid-template-columns:1fr;gap:6px;max-height:30vh;overflow:auto}
+.panel button{padding:8px;border-radius:10px;border:1px solid var(--line);background:var(--card);font-size:13px;text-align:left}
+.panel button small{display:block;color:var(--mute);font-size:11px}
+.panel button:disabled{opacity:.4}
+.inf{font-size:13px;color:var(--mute);padding:2px 4px}
+.modal{position:absolute;inset:0;background:rgba(0,0,0,.6);display:flex;align-items:center;justify-content:center;padding:20px;z-index:5}
+.mc{background:var(--card);border-radius:16px;padding:18px;width:100%;max-height:90%;overflow:auto}
+.mc p{margin:0 0 12px;white-space:pre-line;font-size:16px}
+.mc label{display:block;margin:10px 0;font-size:14px}
+.mc input[type=range]{width:100%;accent-color:var(--acc)}
+#nc,#sc,#wc{font-weight:700;color:var(--acc)}#sl{max-height:40vh;overflow:auto}.mc input[type=checkbox],.mc input[type=radio]{accent-color:var(--acc)}
+.mc select{width:100%;padding:10px;margin-top:4px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font:inherit}.mb{display:grid;gap:8px}
+.mb button{padding:12px;border-radius:12px;border:1px solid var(--line);background:var(--bg);text-align:left}
+header{gap:10px;justify-content:flex-start}
+.av{width:40px;height:40px;border-radius:50%;background:linear-gradient(135deg,var(--acc),#7c3aed);display:grid;place-items:center;font-size:20px;flex:none}
+.hd{flex:1;min-width:0;cursor:pointer}.hd b,.hd span{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ib{background:none;border:0;font-size:20px;padding:4px 6px}
+.cp{position:relative;background:var(--bg);border:1px solid var(--line);border-radius:20px;padding:6px 12px}
+#fl{position:absolute;right:6px;top:100%;font-weight:700;font-style:normal;pointer-events:none;opacity:0;white-space:nowrap;z-index:4}
+#fl.fz{animation:fl 1.6s ease-out forwards}#fl.g{color:#22c55e}#fl.r{color:var(--acc)}
+@keyframes fl{0%{opacity:0;transform:translateY(-4px)}15%{opacity:1}100%{opacity:0;transform:translateY(18px)}}
+#game{position:relative}
+.bars{gap:6px 14px}.b{grid-template-columns:20px 1fr 30px}.b i{height:12px;border-radius:6px}.b span{font-size:15px}
+.log{padding-bottom:38px}
+.lg.yr{position:sticky;top:0;z-index:1;background:var(--bg);padding:6px 0;font-size:13px}
+.lg.yr::before{content:"📅 "}.lg.bad::before{content:"⚠️ "}
+.lg{animation:pop .2s ease-out}
+.sheet{position:absolute;left:0;right:0;bottom:68px;max-height:62%;display:flex;flex-direction:column;background:var(--card);border-radius:20px 20px 0 0;box-shadow:0 -8px 28px rgba(0,0,0,.28);z-index:3;animation:up .22s ease-out}
+.sh{display:flex;justify-content:space-between;align-items:center;padding:12px 16px 4px;font-size:16px}
+.sheet .panel{padding:4px 12px 36px;max-height:none;flex:1;min-height:0}
+.nav{position:relative;z-index:4;height:68px;flex:none;display:flex;justify-content:space-around;align-items:flex-end;border-top:1px solid var(--line);background:var(--card);padding:0 4px 6px}
+.nv{position:relative;flex:1;border:0;background:none;display:grid;place-items:center;font-size:22px;padding:6px 0 0;line-height:1;-webkit-tap-highlight-color:transparent}.nv small{font-size:10px;color:var(--mute)}
+.nv.on small{color:var(--acc);font-weight:700}.nv.on{border-top:3px solid var(--acc);padding-top:3px}
+.nv u{position:absolute;top:2px;right:calc(50% - 24px);min-width:16px;height:16px;padding:0 4px;border-radius:8px;background:var(--acc);color:#fff;font-size:10px;text-decoration:none;display:grid;place-items:center}
+.nv:active,.age:active,.mb button:active{transform:scale(.95)}
+.age{width:76px;height:76px;flex:none;margin:-32px 4px 0;border-radius:50%;padding:0;display:grid;place-items:center;align-content:center;gap:0;font-size:26px;line-height:1;box-shadow:0 6px 16px rgba(224,36,94,.45);border:4px solid var(--bg);background:linear-gradient(135deg,var(--acc),#c2185b)}
+.age small{margin:0;font-size:10px;font-weight:600}
+.age.pulse{animation:pl 1.1s infinite}
+@keyframes pl{50%{transform:scale(1.08)}}@keyframes pop{from{opacity:0;transform:scale(.96)}}@keyframes up{from{transform:translateY(30px);opacity:0}}
+.mc{animation:pop .18s ease-out}
+.mb button{padding:14px;border:0;border-radius:14px;background:var(--acc);color:#fff;font-weight:600;text-align:center}
+.mb button.sec,#nx,#wx,#sx{background:var(--bg);color:var(--ink);border:1px solid var(--line)}
+.mb button:disabled{opacity:.4}
+.chips{display:flex;gap:6px;overflow-x:auto;padding:0 12px 6px}.chips button{flex:none;padding:6px 12px;border-radius:16px;border:1px solid var(--line);background:var(--bg);font-size:13px}.chips button.on{background:var(--acc);border-color:var(--acc);color:#fff;font-weight:600}
+.av{position:relative;cursor:pointer}.av i{position:absolute;right:-5px;bottom:-4px;background:var(--acc);color:#fff;font:700 10px system-ui;border-radius:8px;padding:1px 5px;font-style:normal}.cp{cursor:pointer}
+
+/* Founder setup and built-in label identity creator */
+.setup{min-height:100%;height:100%;overflow-y:auto;padding:clamp(22px,5vh,42px) 20px 26px;gap:12px;background:radial-gradient(ellipse at 50% 0%,color-mix(in srgb,var(--acc) 13%,transparent),transparent 58%)}
+.brand-kicker,.step-label,.setup-foot{font-size:10px;font-weight:800;letter-spacing:2px;color:var(--mute)}
+.setup h1{font-size:48px;letter-spacing:5px;line-height:1.05}.setup h1 span{font-size:12px;vertical-align:top;letter-spacing:0}.setup-lede{font-size:14px;margin:0 0 4px!important}
+.setup-card{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:17px;display:flex;flex-direction:column;gap:9px;box-shadow:0 12px 35px rgba(0,0,0,.07)}
+.field-label{font-size:12px;font-weight:750;margin-top:3px;color:var(--ink)}.setup input[type=text]{width:100%;padding:13px 14px;border-radius:12px;font-size:15px}
+.brand-step{margin-top:10px;padding-top:12px;border-top:1px solid var(--line)}
+.logo-preview{min-height:104px;border-radius:15px;background:linear-gradient(135deg,#17151f,#302a3b);display:flex;align-items:center;justify-content:center;gap:13px;padding:15px;color:white;--logo-accent:#e0245e}
+.logo-mark{width:58px;height:58px;border-radius:16px;display:grid;place-items:center;background:var(--logo-accent);font-size:31px;font-weight:800;color:#fff;box-shadow:0 5px 18px color-mix(in srgb,var(--logo-accent) 40%,transparent)}
+.logo-wording{display:flex;flex-direction:column;min-width:0}.logo-wording b{font-size:clamp(16px,4.4vw,23px);letter-spacing:1px;overflow-wrap:anywhere}.logo-wording small{font-size:9px;letter-spacing:2px;color:#c9c4d3;margin-top:4px}
+.logo-options{display:grid;grid-template-columns:repeat(8,1fr);gap:6px}.logo-option{min-width:0;height:39px;border:1px solid var(--line);border-radius:10px;background:var(--bg);font-size:20px}.logo-option.selected{border:2px solid var(--acc);background:color-mix(in srgb,var(--acc) 12%,var(--card))}
+.logo-colors{display:flex;gap:12px;flex-wrap:wrap;padding:4px 2px 2px}.color-option{width:29px;height:29px;border-radius:50%;border:3px solid var(--card);outline:1px solid var(--line);background:var(--swatch)}.color-option.selected{outline:2px solid var(--ink);outline-offset:2px}
+.launch-note{text-align:center;font-size:12px;color:var(--mute);padding:2px}.launch-note b{color:var(--ink)}.setup .go{width:100%;display:flex;justify-content:center;align-items:center;gap:12px;box-shadow:0 7px 18px color-mix(in srgb,var(--acc) 28%,transparent)}.setup .go span{font-size:21px}.setup .continue-btn{background:var(--card);color:var(--ink);border:1px solid var(--line);box-shadow:none}.setup-foot{text-align:center;font-size:9px;padding-top:3px}
+.logo-preview[data-shape="circle"] .logo-mark{border-radius:50%}.logo-preview[data-shape="shield"] .logo-mark{border-radius:14px 14px 22px 22px;clip-path:polygon(0 0,100% 0,100% 72%,50% 100%,0 72%)}.logo-preview[data-shape="square"] .logo-mark{border-radius:8px}.logo-preview[data-font="serif"] .logo-wording b{font-family:Georgia,serif;letter-spacing:0}.logo-preview[data-font="mono"] .logo-wording b{font-family:ui-monospace,monospace;letter-spacing:1.5px}.logo-preview[data-font="wide"] .logo-wording b{font-family:Impact,"Arial Narrow",sans-serif;letter-spacing:2px}
+/* Game Dev Story-inspired illustrated management layer */
+.visual-stage{margin:0 12px 7px;border:1px solid var(--line);border-radius:15px;overflow:hidden;background:#171827;color:#fff;box-shadow:0 5px 18px rgba(0,0,0,.13)}.scene-top{display:flex;justify-content:space-between;align-items:center;padding:7px 10px;background:rgba(0,0,0,.2);font-size:10px;letter-spacing:1.3px;text-transform:uppercase;color:#d8d5e6}.scene-top b{color:#fff;font-size:11px;letter-spacing:.4px}.pixel-room{height:100px;position:relative;overflow:hidden;background:linear-gradient(180deg,#282b45 0%,#36324d 66%,#242336 67%);image-rendering:pixelated}.pixel-room:before{content:"";position:absolute;inset:0;background:repeating-linear-gradient(90deg,transparent 0 47px,rgba(255,255,255,.035) 48px 49px),linear-gradient(180deg,transparent 0 65%,rgba(0,0,0,.2) 66%)}.room-window{position:absolute;left:12px;top:12px;width:48px;height:38px;border:4px solid #5c617d;background:linear-gradient(135deg,#7889a8,#e2a76b);box-shadow:inset 0 0 0 2px #282b45}.room-window:after{content:"";position:absolute;left:19px;top:0;height:100%;width:3px;background:#5c617d}.room-sign{position:absolute;right:12px;top:12px;padding:5px 8px;border:2px solid var(--scene-accent);background:#171827;color:#fff;font-size:10px;font-weight:900;letter-spacing:1px;box-shadow:3px 3px 0 rgba(0,0,0,.3)}.room-desk{position:absolute;left:22%;bottom:16px;width:56%;height:10px;background:#9a674d;box-shadow:0 8px 0 #553d42}.room-screen{position:absolute;left:42%;bottom:27px;width:31px;height:24px;border:3px solid #b5b8ca;background:#6fc4c2;box-shadow:0 3px 0 #202234}.room-speaker{position:absolute;bottom:25px;width:18px;height:29px;background:#343849;border:3px solid #8e91a8}.room-speaker.left{left:14%}.room-speaker.right{right:13%}.room-mic{position:absolute;left:31%;bottom:23px;width:5px;height:34px;background:#c6c7d5;transform:rotate(12deg)}.room-mic:before{content:"";position:absolute;top:-5px;left:-5px;width:14px;height:10px;border-radius:5px;background:#d8b56c}.room-person{position:absolute;bottom:15px;left:50%;transform:translateX(-50%);font-size:31px;filter:drop-shadow(2px 3px 0 rgba(0,0,0,.35));animation:bob 2.2s ease-in-out infinite}.room-person.second{left:67%;font-size:25px;animation-delay:.4s}.room-floor{position:absolute;bottom:0;left:0;right:0;height:14px;background:repeating-linear-gradient(90deg,#55415a 0 22px,#49394f 22px 44px)}@keyframes bob{50%{transform:translate(-50%,-3px)}}.scene-caption{display:flex;justify-content:space-between;gap:8px;padding:6px 10px;background:#202033;font-size:10px;color:#c7c5d4}.scene-caption b{color:#fff}.visual-shelf{display:flex;gap:8px;overflow-x:auto;padding:0 12px 8px;scrollbar-width:none}.visual-shelf:empty{display:none}.visual-card{flex:none;width:104px;border:1px solid var(--line);border-radius:11px;overflow:hidden;background:var(--card);color:var(--ink)}.visual-art{height:66px;display:grid;place-items:center;color:white;font-size:26px;font-weight:900;letter-spacing:1px;text-shadow:1px 2px 2px #0008;position:relative;overflow:hidden}.visual-art:before,.visual-art:after{content:"";position:absolute;border:2px solid #ffffff55;transform:rotate(35deg)}.visual-art:before{width:80px;height:80px}.visual-art:after{width:45px;height:45px}.visual-meta{padding:5px 7px}.visual-meta b{display:block;font-size:10px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.visual-meta small{font-size:9px;color:var(--mute)}.visual-card.artist .visual-art{font-size:31px}.visual-card.album .visual-art{font-family:Georgia,serif;font-size:15px;text-align:center;padding:8px}.visual-head{padding:0 13px 5px;font-size:10px;font-weight:800;letter-spacing:1.2px;color:var(--mute);text-transform:uppercase}
+
+</style></head>
+<body><div class="app">
+<div id="setup" class="setup">
+<div class="brand-kicker">THE MUSIC BUSINESS SIMULATOR</div>
+<h1>ENCORE<span>®</span></h1>
+<p class="setup-lede">Every empire starts with a first release.</p>
+<div class="setup-card">
+<div class="step-label">01 / THE FOUNDER</div>
+<label class="field-label" for="name">Your artist name</label>
+<input type="text" id="name" maxlength="24" placeholder="e.g. Alex Rivers" autocomplete="off">
+<label class="field-label" for="labelName">Record label name</label>
+<input type="text" id="labelName" maxlength="30" placeholder="e.g. Northstar Records" autocomplete="off">
+<div class="step-label brand-step">02 / YOUR IDENTITY</div>
+<div class="logo-preview" id="logoPreview"><div class="logo-mark" id="previewMark">✦</div><div class="logo-wording"><b id="previewName">YOUR LABEL</b><small>INDEPENDENT RECORDS</small></div></div>
+<div class="field-label">Choose your emblem</div>
+<div class="logo-options" id="logoSymbols">
+<button type="button" class="logo-option selected" data-symbol="✦">✦</button><button type="button" class="logo-option" data-symbol="◉">◉</button><button type="button" class="logo-option" data-symbol="♫">♫</button><button type="button" class="logo-option" data-symbol="◆">◆</button><button type="button" class="logo-option" data-symbol="✹">✹</button><button type="button" class="logo-option" data-symbol="◈">◈</button><button type="button" class="logo-option" data-symbol="♛">♛</button><button type="button" class="logo-option" data-symbol="⟁">⟁</button>
+</div>
+<div class="field-label">Logo shape</div><div class="logo-options" id="logoShapes" style="grid-template-columns:repeat(3,1fr)"><button type="button" class="logo-option selected" data-shape="rounded">Rounded</button><button type="button" class="logo-option" data-shape="circle">Circle</button><button type="button" class="logo-option" data-shape="shield">Shield</button></div><div class="field-label">Typography</div><div class="logo-options" id="logoFonts" style="grid-template-columns:repeat(3,1fr)"><button type="button" class="logo-option selected" data-font="modern">Modern</button><button type="button" class="logo-option" data-font="serif">Classic</button><button type="button" class="logo-option" data-font="mono">Studio</button></div><div class="field-label">Brand color</div>
+<div class="logo-colors" id="logoColors">
+<button type="button" class="color-option selected" data-color="#e0245e" aria-label="Crimson" style="--swatch:#e0245e"></button><button type="button" class="color-option" data-color="#2563eb" aria-label="Electric blue" style="--swatch:#2563eb"></button><button type="button" class="color-option" data-color="#7c3aed" aria-label="Royal purple" style="--swatch:#7c3aed"></button><button type="button" class="color-option" data-color="#0f766e" aria-label="Emerald" style="--swatch:#0f766e"></button><button type="button" class="color-option" data-color="#c08a28" aria-label="Gold" style="--swatch:#c08a28"></button><button type="button" class="color-option" data-color="#25232d" aria-label="Midnight" style="--swatch:#25232d"></button>
+</div>
+</div>
+<div class="launch-note">You start with <b>$100,000</b>, a closet studio, and one artist: you.</div>
+<button class="go" id="start">Found my label <span>→</span></button>
+<button class="go continue-btn" id="continue" style="display:none">Continue saved career</button>
+<div class="setup-foot">BUILD YOUR SOUND. BUILD YOUR LEGACY.</div>
+</div>
+<div id="game" hidden>
+<header><div class="av">📀<i id="rkb"></i></div><div class="hd" id="hd"><b id="nm"></b><span id="rk"></span></div><button class="ib" id="hl" aria-label="Hall of fame">🏆</button><div class="cp"><div id="cash"></div><i id="fl"></i></div></header>
+<div class="visual-stage" id="visualStage"><div class="scene-top"><span>LABEL HQ</span><b id="sceneTitle">Closet studio</b></div><div class="pixel-room" id="pixelRoom"><div class="room-window"></div><div class="room-sign" id="roomSign">ENCORE</div><div class="room-speaker left"></div><div class="room-speaker right"></div><div class="room-desk"></div><div class="room-screen"></div><div class="room-mic"></div><div class="room-person" id="roomPerson">🎤</div><div class="room-person second" id="roomPerson2">🎧</div><div class="room-floor"></div></div><div class="scene-caption"><span id="sceneStatus">Your first session starts here</span><b id="sceneYear">YEAR 1</b></div></div><div class="visual-head" id="shelfTitle">YOUR ROSTER</div><div class="visual-shelf" id="visualShelf"></div><div class="bars" id="bars"></div>
+<div class="log" id="log"></div>
+<div class="sheet" id="sheet" hidden><div class="sh"><b id="stl"></b><button class="ib" id="sc2" aria-label="Close">✕</button></div><div class="chips" id="chips"></div><div class="panel" id="acts"></div></div>
+<nav class="nav"><button class="nv" data-t="roster">🎤<small>Roster</small><u></u></button><button class="nv" data-t="scout">🔍<small>Scout</small><u></u></button><button class="age" id="age" aria-label="Next year"><span>▶</span><small id="en"></small></button><button class="nv" data-t="studio">🏢<small>Studio</small><u></u></button><button class="nv" data-t="team">👥<small>Team</small><u></u></button><button class="nv" data-t="industry">🌎<small>Industry</small><u></u></button></nav>
+</div>
+<div id="modal" class="modal" hidden><div class="mc"><p id="mt"></p><div class="mb" id="mb"></div></div></div>
+<div id="wv" class="modal" hidden><div class="mc"><p id="wt"></p><label>Session type<select id="ty"></select></label><label>Genre<select id="gn"></select></label><label>Focus<select id="fc"></select></label><label>Writer<select id="ws"></select></label><label>Producer<select id="ps"></select></label><label>Collab artist (top 50, low skill to superstar)<select id="cs"></select></label><p id="wc"></p><div class="mb"><button id="wo">Start the session</button><button id="wx">Cancel</button></div></div></div>
+<div id="sv" class="modal" hidden><div class="mc"><p id="stt"></p><div id="sl"></div><p id="sc"></p><div class="mb"><button id="so">Confirm</button><button id="sx">Cancel</button></div></div></div>
+<div id="nv" class="modal" hidden><div class="mc"><p id="nt"></p>
+<label>They keep <b id="rv"></b>% of sales<input type="range" id="rs" min="5" max="70" value="20"></label>
+<label>Signing bonus <b id="bv"></b><input type="range" id="bs" min="0" max="100" value="10"></label>
+<label>Contract length <b id="lv"></b> years<input type="range" id="ls" min="1" max="10" value="5"></label>
+<p id="nc"></p><div class="mb"><button id="no">Make the offer</button><button id="nx">Walk away</button></div></div></div>
+</div>
+<script>
+const $=s=>document.querySelector(s),R=(a,b)=>a+Math.floor(Math.random()*(b-a+1)),cl=(v,a,b)=>Math.max(a,Math.min(b,v)),pick=a=>a[R(0,a.length-1)];
+const M=n=>(n<0?"-$":"$")+Math.abs(Math.round(n)).toLocaleString("en-US");
+const K=n=>n>=1e6?(n/1e6).toFixed(2)+"M":n>=1e3?Math.round(n/1e3)+"k":""+Math.round(n);
+const CT=[0,25e4,5e5,1e6,2e6,3e6,1e7],CERT=["","Silver","Gold","Platinum","2× Platinum","3× Platinum","Diamond"];
+const AD=["Midnight","Neon","Rust","Velvet","Paper","Gasoline","Golden","Static","Hollow","Electric"],AN=["Hymns","Highways","Ghosts","Summer","Prayers","Heartbreaks","Radio","Fireworks","Kids","Sundays"];
+const FN=["Mia","Jax","Nova","Theo","Zara","Dre","Luna","Kai","Remi","Sasha"],LN=["Vale","Cross","Moon","Reyes","Stone","Blake","Fox","Hart","Quinn","Rhodes"];
+const LB=[{n:"Closet studio",cost:5e4,ov:5e3,rec:3e3,dev:8e3},{n:"Garage studio",cost:2e5,ov:15e3,rec:8e3,dev:2e4},{n:"Home studio",cost:8e5,ov:4e4,rec:2e4,dev:5e4},{n:"Pro studio",cost:3e6,ov:1e5,rec:6e4,dev:12e4},{n:"Small label",cost:1e7,ov:3e5,rec:15e4,dev:3e5},{n:"Pro label",cost:25e6,ov:8e5,rec:4e5,dev:6e5},{n:"Big label",cost:55e6,ov:2e6,rec:1e6,dev:12e5},{n:"Corporate label",cost:1e8,ov:5e6,rec:25e5,dev:25e5}];
+const ENG=[{n:"None",pay:0,b:0},{n:"Junior engineer",pay:12e4,b:3},{n:"Senior engineer",pay:8e5,b:7},{n:"Award-winning engineer",pay:4e6,b:12},{n:"Legendary engineer",pay:2e7,b:18}];
+const GCV=[8,14,22,30,99],LC=[1,7,50],COMP=[
+{id:"ac",g:"Room",n:"Acoustic treatment",base:4e3,lv:["Foam panels & blankets","Bass traps & diffusers","Custom-designed room"],q:[0,0,0],d:"multiplies all your gear (×0.9, ×1.1, ×1.3; untreated is ×0.8)"},
+{id:"mic",g:"Recording chain",n:"Microphones",base:3e3,lv:["Dynamic mic pack","Large-diaphragm condensers","Vintage mic locker"],q:[2,4,7],d:"tracking quality"},
+{id:"pre",g:"Recording chain",n:"Preamps & console",base:6e3,lv:["Audio interface","Channel strips","Analog console"],q:[2,5,8],d:"tracking quality"},
+{id:"vox",g:"Recording chain",n:"Vocal booth",base:5e3,lv:["Closet booth","Treated booth","Isolation suite"],q:[1,2,3],d:"songs produce better, training +2 talent per level"},
+{id:"bk",g:"Recording chain",n:"Instruments & backline",base:5e3,lv:["Used backline","Pro backline","Vintage instrument collection"],q:[1,3,5],d:"production quality"},
+{id:"mon",g:"Mix & master",n:"Monitors",base:3e3,lv:["Desktop monitors","Nearfield monitors","Soffit-mounted mains"],q:[2,4,6],d:"mix quality"},
+{id:"daw",g:"Mix & master",n:"Computer & plugins",base:4e3,lv:["Laptop & DAW","Workstation & plugin suite","Pro Tools HDX rig"],q:[2,4,7],d:"mix quality"},
+{id:"mst",g:"Mix & master",n:"Mastering suite",base:2e4,lv:["Online mastering","Hybrid analog chain","Dedicated mastering room"],q:[1,2,3],d:"+8% streaming income per level"},
+{id:"wr",g:"Creative spaces",n:"Writers’ room",base:8e3,lv:["Piano & whiteboard","Co-write suite","Songwriting retreat"],q:[0,0,0],d:"songs rate higher"},
+{id:"vid",g:"Creative spaces",n:"Video studio",base:15e3,lv:["Green screen corner","Sound stage","Full production house"],q:[0,0,0],d:"videos go viral more often"},
+{id:"lng",g:"Creative spaces",n:"Artist lounge",base:6e3,lv:["Couch & mini-fridge","Chill room","Residency suites"],q:[0,0,0],d:"artists are happier"}];
+const SW=["Burn","Run","Gold","Rain","Wire","Home","Glass","Echo","Ghost","Honey"],SX=["Away","Tonight","Again","Alone","Forever","Backwards","Slow","Louder","Sunrise","Home"];
+const CBR=[{b:4,cut:2,fee:5e2,f:0,t:0},{b:8,cut:4,fee:3e3,f:5,t:25},{b:13,cut:6,fee:2e4,f:20,t:40},{b:18,cut:9,fee:12e4,f:45,t:55},{b:24,cut:12,fee:6e5,f:80,t:70},{b:30,cut:16,fee:3e6,f:150,t:85}],WN=["Open-mic poet","Local songwriter","Nashville hitmaker","Chart writer","Grammy-winning writer","Legendary lyricist"],PN=["Bedroom beatmaker","Local producer","Indie hit producer","Platinum producer","Mega producer","Studio legend"],MO=["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+const TOP=Array.from({length:50},(_,i)=>{const sk=Math.round(12+i*1.75);return{n:FN[i%10]+" "+LN[Math.floor(i/5)%10],sk,f:Math.round(i*i*.18),t:Math.round(sk*.55),fee:Math.round(500*1.2**i),cut:Math.round(2+sk*.28),rk:50-i}});
+const PRO=[{n:"Local beat-maker",cut:5,m:.1,lg:0,fee:0},{n:"Hit-maker",cut:10,m:.25,lg:20,fee:25e4},{n:"Chart-topping producer",cut:15,m:.5,lg:60,fee:2e6},{n:"Platinum producer",cut:20,m:.8,lg:120,fee:8e6},{n:"Legendary producer",cut:25,m:1.2,lg:200,fee:25e6},{n:"Hall-of-Fame mastermind",cut:30,m:1.8,lg:350,fee:75e6}];
+const STF=[{id:"ar",n:"A&R scouts",d:"more and better prospects every year",sal:[6e4,25e4,1e6]},{id:"mk",n:"Marketing team",d:"+15% sales per level",sal:[1e5,5e5,25e5]},{id:"tm",n:"Tour managers",d:"auto-tour that many artists a year, no months used",sal:[12e4,6e5,3e6]},{id:"sw",n:"Songwriting team",d:"2 new songs per level for every artist each year",sal:[8e4,3e5,12e5]}];
+let S,tab="label",NG,SG,WS;
+const T=()=>LB[S.tier-1],CL=id=>S.cp[id]||0,GQ=()=>COMP.reduce((s,c)=>s+(CL(c.id)?c.q[CL(c.id)-1]:0),0),GC=()=>[8,14,22,30,99][S.eng],RM=()=>[.8,.9,1.1,1.3][CL("ac")],QB=()=>Math.round(Math.min(GQ(),GC())*RM())+(S.eng?ENG[S.eng].b:0)+Math.round(S.tier*1.5);
+const PT=()=>Math.min(60,S.pro.reduce((s,i)=>s+PRO[i].cut,0)),PM=()=>S.pro.reduce((s,i)=>s+PRO[i].m,0),MKT=()=>1+.15*S.stf.mk;
+const TH=()=>Math.min(100,25+S.eng*7+S.tier*2+CL("lng")*5+Math.min(12,Math.round(QB()/5))+Math.min(30,S.leg/6)),BM=()=>Math.max(2e4,T().cost*.2),fgn=(n,f)=>n/(1+f/60);
+const mkS=(a,o={})=>{const b=o.bo||0,g=o.g||a.gn||"Pop",c=o.c,w=cl(Math.round(a.t*.6+R(-5,40)+CL("wr")*3+(o.wb||0)+b),1,100),p=cl(Math.round(a.t*.6+R(-5,40)+CL("vox")*2+Math.floor(QB()/3)+(o.pb||0)+b),1,100),h=cl(Math.round(R(15,85)+b+CL("wr")*2),1,100);return{t:pick(SW)+" "+pick(SX)+(c?" (feat. "+c.n+")":""),g,fc:o.fc||0,w,p,h,r:cl(Math.round((w+p+h)/3+(g==a.gn?5:-2)+(c?Math.round(c.sk*.22):0)),1,100),cut:o.cut||0,cf:c?c.sk:0}},sr=r=>{const n=Math.round(cl(r,0,100)/20);return"★".repeat(n)+"☆".repeat(5-n)};
+const fx=(a,s)=>{if(s.cf&&!s.fx){s.fx=1;a.fa+=Math.round(s.cf*s.cf*2)}},cc=(a,s)=>{if(!s.cc){s.cc=1;a.cs=(a.cs||0)+s.cut;a.cn=(a.cn||0)+1}};
+const costs=()=>T().ov+(S.eng?ENG[S.eng].pay:0)+COMP.reduce((s,c)=>{const l=CL(c.id);return s+(l?c.base*LC[l-1]*.03:0)},0)+STF.reduce((s,x)=>s+(S.stf[x.id]?x.sal[S.stf[x.id]-1]:0),0);
+const mkP=()=>{const t=cl(R(20,60)+S.stf.ar*4+Math.floor(S.leg/25)+S.tier,5,95),f=R(0,10),a={n:pick(FN)+" "+pick(LN),gn:pick(GN),t,f,fa:Math.round(R(50,500)*(1+S.leg/50)+f*30),rl:0,vd:0,h:Math.min(95,Math.round(TH()-10+R(-5,10))),r:20,L:5,e:0,y:0,d:0};a.sg=Array.from({length:R(3,7)},()=>mkS(a));return a};
+const ch=(a,r,b,L)=>{const D=22+a.t*.45+Math.min(30,a.f/8),O=r*1.4+a.h*.3+Math.min(30,b/BM()*30)+(L>=5?2:0);return cl(1/(1+Math.exp((D-O)/7)),.02,.98)};
+const mk=(p,h,dis,fn,cls)=>{const b=document.createElement("button");b.innerHTML=h;b.disabled=!!dis;if(cls)b.className=cls;b.onclick=fn;p.appendChild(b);return b};
+const row=(p,t)=>{const d=document.createElement("div");d.className="inf";d.textContent=t;p.appendChild(d)};
+function say(t,c){const d=document.createElement("div");d.className="lg "+(c||"");d.textContent=t;$("#log").appendChild(d);$("#log").scrollTop=1e9}
+function modal(t,cs){$("#mt").textContent=t;const b=$("#mb");b.innerHTML="";cs.forEach(c=>{const x=document.createElement("button");x.textContent=c[0];x.className=/^(Close|Back|Keep going)/.test(c[0])?"sec":"";x.onclick=()=>{$("#modal").hidden=true;c[1]()};b.appendChild(x)});$("#modal").hidden=false}
+const use=(n=1)=>{if(S.en<n){say("Not enough months left this year.","bad");return 0}S.en-=n;tickRo(n);return S.ended?0:1};
+function recAlb(a,tr){const avg=tr.reduce((s,x)=>s+x.r*(x.fc<0?1.1:1),0)/tr.length,q=Math.max(5,Math.round((avg*.55+a.t*.2+QB()*.8+R(0,10)-S.qp)*(.75+a.h/200))),t="“"+pick(AD)+" "+pick(AN)+"”";S.qp=0;S.cash-=T().rec;a.sg=a.sg.filter(x=>!tr.includes(x));S.ro.push({a,tr,t,q,pre:3,hype:0});say(a.n+" recorded "+t+" ("+sr(Math.min(100,q))+" "+Math.min(100,q)+"/100). Release is set for 3 months out. Open the artist’s album rollout to build hype first.","ev")}
+function launch(r){const a=r.a,tr=r.tr,q=r.q,rt=Math.min(100,q),sb=tr.filter(x=>x.sg).length*.04;
+let cp=Math.round(q*q*(1+a.f/6)*(1+S.leg/40)*(1+PM()+sb)*MKT()*(S.cmp?1.6:1)*(1+r.hype/60)*(.6+Math.random()*.9));cp=Math.max(cp,Math.round(a.fa*.25*(.8+Math.random()*.4)));
+const ci=CT.filter(x=>cp>=x).length-1,ac=Math.round(tr.reduce((s,x)=>s+x.cut,0)/tr.length),rev=Math.round(cp*10*(1-a.r/100)*(1-PT()/100)*(1-ac/100)),pos=Math.max(1,Math.round(100/(1+cp/15000)));
+S.cmp=0;S.cash+=rev;S.tot+=rev;S.albs.push({t:r.t,a:a.n,c:cp,i:ci,r:a.r,q:rt,k:ac});tr.forEach(x=>{fx(a,x);cc(a,x)});a.rl++;a.fa+=Math.round(cp*.05*(1+a.f/40));a.f+=fgn(q/10+ci*3+r.hype/10,a.f);S.leg+=ci+(q>=70?3:0);a.h=Math.min(100,a.h+2);a.sup=3;
+say("🎉 "+a.n+"’s "+r.t+" is out ("+sr(rt)+" "+rt+"/100)! Debuted at #"+pos+" with "+K(cp)+" copies"+(ci?", "+CERT[ci].toUpperCase()+"!":"")+(q>=70?" A classic.":"")+" Hype "+r.hype+". +"+M(rev)+". Tour support active for 3 months.",ci||q>=70||pos<=10?"star":"good")}
+function tickRo(n){for(let i=0;i<n&&!S.ended;i++){if(S.cash<0){S.neg++;if(S.neg>=3){end("Bankrupt: your label sat in the red for 3 months and the bank shut you down.");return}say("⚠️ You’re in the red. "+(3-S.neg)+" month"+(3-S.neg==1?"":"s")+" until bankruptcy. Cut costs or bring in cash.","bad")}else S.neg=0}
+S.ro.slice().forEach(r=>{r.pre-=n;if(r.pre<=0){S.ro.splice(S.ro.indexOf(r),1);if(S.arts.includes(r.a))launch(r);else say(r.t+" was shelved when "+r.a.n+" left the label.","bad")}});S.arts.forEach(a=>{if(a.sup)a.sup=Math.max(0,a.sup-n)})}
+function roMenu(a){const r=S.ro.find(x=>x.a==a);if(!r)return;const lead=r.tr.filter(x=>!x.sg).sort((x,y)=>y.r-x.r)[0],vd=r.tr.filter(x=>x.sg&&!x.v).sort((x,y)=>y.r-x.r)[0],c=T().rec;
+const go=(need,mo,fn)=>{if(S.cash<need)say("Not enough cash.","bad");else if(S.en<mo)say("Not enough months left this year.","bad");else{fn();use(mo)}render()};
+modal(r.t+" by "+a.n+"\nReleases in "+r.pre+" month"+(r.pre==1?"":"s")+" · Hype "+r.hype+"\nEvery month you spend counts down to release day. Hype multiplies first-wave sales.",[
+["🎵 Lead single: "+(lead?lead.t:"none left")+" ("+M(Math.round(c*.3))+", 1 month)",()=>{if(!lead){say("No album tracks left to release.","bad");render()}else go(c*.3,1,()=>{single(a,lead);r.hype+=10+Math.round(lead.r/6)})}],
+["🎬 Video for "+(vd?vd.t:"a released single")+" ("+M(Math.round(c*2.5))+", 1 month)",()=>{if(!vd){say("Release a single from the album first.","bad");render()}else go(c*2.5,1,()=>{video(a,vd);r.hype+=12})}],
+["📻 Radio & press push ("+M(Math.round(c*1.5))+", 1 month)",()=>go(c*1.5,1,()=>{S.cash-=c*1.5;r.hype+=18;a.fa+=Math.round(a.fa*.02+20);say(a.n+" worked radio and the press circuit. Hype +18.","good")})],
+["🎉 Listening party ("+M(Math.round(c*.8))+", 1 month)",()=>go(c*.8,1,()=>{S.cash-=c*.8;r.hype+=8;a.fa+=Math.round(a.fa*.01+10);say("Listening party for "+r.t+". Hype +8.","good")})],
+["⏳ Delay release 2 months"+(r.dl?" (used)":""),()=>{if(r.dl)say("Already delayed once.","bad");else{r.dl=1;r.pre+=2;say(r.t+" was pushed back 2 months.")}render()}],["Close",()=>{}]])}
+function single(a,s){const cp=Math.max(Math.round(s.r*s.r*(1+a.f/6)*(1+S.leg/40)*(1+PM())*MKT()*.08*(.6+Math.random()*.9)*(s.fc>0?1.3:s.fc<0?.85:1)*(.7+s.h/150)),Math.round(a.fa*.1)),rev=Math.round(cp*3*(1-a.r/100)*(1-PT()/100)*(1-s.cut/100)),c=Math.round(T().rec*.3);S.cash+=rev-c;S.tot+=rev;s.sg=1;fx(a,s);cc(a,s);a.rl++;a.fa+=Math.round(cp*.06*(1+a.f/40));a.f+=fgn(.5+s.r/50,a.f);if(s.r>=85)S.leg++;say(a.n+" dropped the single “"+s.t+"” ("+sr(s.r)+" "+s.r+"): "+K(cp)+" copies, net "+M(rev-c)+".","good")}
+function video(a,s){const c=Math.round(T().rec*2.5),vir=Math.random()<.12+CL("vid")*.12+s.r/500;S.cash-=c;s.v=1;a.vd++;if(vir){a.fa=Math.round(a.fa*1.3+500);a.f+=fgn(4,a.f);say("🎬 The video for “"+s.t+"” went VIRAL! Fans surged.","star")}else{a.fa=Math.round(a.fa*1.06+50);a.f+=fgn(1,a.f);say("🎬 You shot a video for “"+s.t+"”. Steady views.","good")}}
+function tour(a,auto){const att=Math.min(6e4,Math.max(20,Math.round(a.fa*.05))),sh=12,g=Math.round(att*sh*(12+a.f*.4)*.75*(1-a.r/100)*(1-PT()/100)*(auto?.7:1)*(a.sup>0?1.4:1));S.cash+=g;S.tot+=g;a.fa+=Math.round(att*sh*.08);a.f+=fgn(R(1,3),a.f);a.h=Math.max(0,a.h-(auto?1:3));say(a.n+(auto?" toured with your manager":" hit the road")+": "+sh+" shows, about "+K(att)+" fans a night. +"+M(g)+".","good")}
+const GN=["Pop","Rock","Hip-Hop","R&B","Country","Electronic"],SESS=[{n:"Demo day",m:1,k:3,c:.5,bo:0},{n:"Standard session",m:1,k:5,c:1,bo:0},{n:"Writing camp",m:2,k:8,c:2.5,bo:5}],FOC=["Album cut (counts 10% more on albums)","Balanced","Radio single (+30% single sales)"];
+function sess(a){WS=a;$("#wt").textContent="Songwriting session for "+a.n+" ("+a.gn+")\nTalent "+a.t+" · Fame "+Math.round(a.f)+"\nHires take a share of revenue based on skill. Songs in the artist’s own genre rate higher; experimenting costs a little.";
+const sel=(id,o,v)=>{const e=$("#"+id);e.innerHTML="";o.forEach((x,i)=>e.add(new Option(x,i)));e.value=v;e.onchange=swu};
+const fill=(id,arr,nm)=>{const e=$("#"+id);e.innerHTML="";e.add(new Option("None (do it yourself)",-1));arr.forEach((x,i)=>{const ok=a.f>=x.f&&a.t>=x.t,o=new Option(nm(i,x)+" · "+M(x.fee)+" · takes "+x.cut+"%"+(ok?"":" · needs fame "+x.f+", talent "+x.t),i);o.disabled=!ok;e.add(o)});e.value=-1;e.onchange=swu};
+sel("ty",SESS.map(x=>x.n+" · "+x.m+" mo · "+x.k+" songs"+(x.bo?" · +"+x.bo+" rating":"")),1);sel("gn",GN,GN.indexOf(a.gn));sel("fc",FOC,1);
+fill("ws",CBR,(i,x)=>WN[i]+" (+"+x.b+" writing)");fill("ps",CBR,(i,x)=>PN[i]+" (+"+x.b+" production)");fill("cs",TOP,(i,x)=>"#"+x.rk+" "+x.n+" (skill "+x.sk+", +"+Math.round(x.sk*.22)+" rating)");swu();$("#wv").hidden=false}
+function swu(){const ty=SESS[+$("#ty").value],w=CBR[+$("#ws").value],p=CBR[+$("#ps").value],c=TOP[+$("#cs").value],cost=Math.round(T().rec*.2*ty.c+(w?w.fee:0)+(p?p.fee:0)+(c?c.fee:0)),cut=Math.min(70,(w?w.cut:0)+(p?p.cut:0)+(c?c.cut:0));$("#wc").textContent="Cost "+M(cost)+" · "+ty.m+" month"+(ty.m>1?"s":"")+" · "+ty.k+" songs · team takes "+cut+"% of their revenue";return{ty,w,p,c,cost,cut}}
+$("#wx").onclick=()=>$("#wv").hidden=true;
+$("#wo").onclick=()=>{const{ty,w,p,c,cost,cut}=swu(),a=WS;if(S.cash<cost){say("Not enough cash.","bad");return}if(!use(ty.m))return;$("#wv").hidden=true;S.cash-=cost;const o={wb:w?w.b:0,pb:p?p.b:0,c,cut,g:GN[+$("#gn").value],fc:+$("#fc").value-1,bo:ty.bo},nw=Array.from({length:ty.k},()=>mkS(a,o));a.sg.push(...nw);const b=nw.reduce((m,x)=>x.r>m.r?x:m);say(a.n+" cut "+ty.k+" "+o.g+" songs"+(w||p||c?" with "+[w&&WN[CBR.indexOf(w)],p&&PN[CBR.indexOf(p)],c&&c.n].filter(Boolean).join(", "):"")+". Best: “"+b.t+"” "+sr(b.r)+" "+b.r+".");render()};
+function pickS(a,mode){const ss=mode=="vid"?a.sg.filter(x=>x.sg&&!x.v):mode=="sgl"?a.sg.filter(x=>!x.sg):a.sg;if(!ss.length){say("No eligible songs.","bad");render();return}SG={a,mode};const L=$("#sl");L.innerHTML="";
+$("#stt").textContent=(mode=="alb"?"Pick 6+ songs for the album":mode=="sgl"?"Pick a single":"Pick a single for the video")+" by "+a.n;
+ss.slice().sort((x,y)=>y.r-x.r).forEach(s=>{const l=document.createElement("label"),i=document.createElement("input");i.type=mode=="alb"?"checkbox":"radio";i.name="sg";i.s=s;i.onchange=svu;l.appendChild(i);l.append(" "+s.t+" · "+s.g+" · "+sr(s.r)+" "+s.r+" (W"+s.w+"/P"+s.p+"/H"+s.h+")"+(s.fc>0?" · radio":s.fc<0?" · deep cut":"")+(s.cut?" · "+s.cut+"% to team":"")+(s.sg?" · single":"")+(s.v?" · video":""));L.appendChild(l)});svu();$("#sv").hidden=false}
+function svu(){const c=[...$("#sl").querySelectorAll("input")].filter(i=>i.checked).map(i=>i.s),avg=c.length?Math.round(c.reduce((s,x)=>s+x.r,0)/c.length):0,alb=SG.mode=="alb";
+$("#sc").textContent=alb?c.length+" picked · average rating "+avg+" "+sr(avg)+" · cost "+M(T().rec):c.length?sr(c[0].r)+" "+c[0].r+" · cost "+M(SG.mode=="vid"?T().rec*2.5:T().rec*.3):"Pick a song";$("#so").disabled=alb?c.length<6:c.length!=1;return c}
+$("#sx").onclick=()=>$("#sv").hidden=true;
+$("#so").onclick=()=>{const c=svu(),a=SG.a,m=SG.mode,cost=m=="alb"?T().rec:m=="vid"?T().rec*2.5:T().rec*.3;if(S.cash<cost){say("Not enough cash.","bad");return}if(!use(m=="alb"?2:1))return;$("#sv").hidden=true;if(m=="alb")recAlb(a,c);else if(m=="vid")video(a,c[0]);else single(a,c[0]);render()};
+function artMenu(a){const sgl=a.sg.filter(x=>x.sg&&!x.v).length;modal(a.n+(a.p?" (you)":"")+" · "+a.gn+"\nTalent "+a.t+" · Fame "+Math.round(a.f)+" · Fans "+K(a.fa)+" · Happy "+a.h+"\nSongs in vault: "+a.sg.length+(a.p?"":"\nKeeps "+a.r+"% · contract "+a.y+"/"+a.L+(a.e?" · EXPIRED":"")),[
+["🎙 Songwriting session ("+M(T().rec*.2)+"+, 1-2 months)",()=>sess(a)],
+["💿 Record album: pick songs ("+M(T().rec)+", 2 months, then a rollout)",()=>{if(S.ro.some(x=>x.a==a)){say("Finish the current album rollout first.","bad");render()}else if(a.sg.length<6){say("You need 6+ songs in the vault. Write more first.","bad");render()}else pickS(a,"alb")}],
+["🎵 Release a single ("+M(Math.round(T().rec*.3))+", 1 month)",()=>{if(!a.sg.length){say("No songs yet.","bad");render()}else pickS(a,"sgl")}],
+["🎬 Music video ("+M(Math.round(T().rec*2.5))+(sgl?"":", needs a released single")+")",()=>{if(!sgl){say("Release a single first.","bad");render()}else pickS(a,"vid")}],
+...(S.ro.some(x=>x.a==a)?[["📣 Manage album rollout",()=>roMenu(a)]]:[]),["🚌 Tour (2 months, crowds follow your fans)",()=>{if(use(2))tour(a);render()}],
+["🎓 Develop ("+M(T().dev)+(a.d?", done this year":"")+")",()=>{if(a.d||S.cash<T().dev)say(a.d?"Already trained this year.":"Not enough cash.","bad");else{S.cash-=T().dev;a.d=1;const g=R(4,8)+Math.floor(QB()/4)+CL("vox")*2;a.t=Math.min(100,a.t+g);a.h=Math.min(100,a.h+3);say(a.n+" improved: talent +"+g+".")}render()}],
+...(a.p?[]:[["🤝 Renegotiate contract",()=>nego(a,1)],["Release from label",()=>{S.arts.splice(S.arts.indexOf(a),1);say("You released "+a.n+" from their contract.");render()}]]),["Close",()=>{}]])}
+function nego(a,re){NG={a,re};$("#nt").textContent=(re?"Renegotiate with ":"Sign ")+a.n+"\nTalent "+a.t+" · Fame "+Math.round(a.f)+" · Happy "+a.h;$("#rs").value=a.r;$("#bs").value=10;$("#ls").value=5;nvu();$("#nv").hidden=false}
+function nvu(){const r=+$("#rs").value,b=Math.round(+$("#bs").value/100*BM()),L=+$("#ls").value,c=ch(NG.a,r,b,L);$("#rv").textContent=r;$("#bv").textContent=M(b);$("#lv").textContent=L;$("#nc").textContent="Chance they accept: "+Math.round(c*100)+"%";return[r,b,L,c]}
+["rs","bs","ls"].forEach(i=>$("#"+i).oninput=nvu);
+$("#nx").onclick=()=>$("#nv").hidden=true;
+$("#no").onclick=()=>{const[r,b,L,c]=nvu(),a=NG.a;if(S.cash<b){say("You can’t afford that bonus.","bad");return}if(!NG.re&&S.arts.length>=S.tier){say("Roster full. Upgrade your studio first.","bad");$("#nv").hidden=true;return}
+$("#nv").hidden=true;
+if(Math.random()<c){S.cash-=b;a.r=r;a.L=L;a.y=0;a.e=0;a.h=Math.min(100,a.h+5);if(!NG.re){S.pool=S.pool.filter(x=>x!=a);S.arts.push(a)}say(a.n+" signed: "+L+" years, keeps "+r+"%"+(b?", bonus "+M(b):"")+".","good")}
+else{a.h=Math.max(0,a.h-8);if(!NG.re&&Math.random()<.25){S.pool=S.pool.filter(x=>x!=a);say(a.n+" walked away from the table.","bad")}else say(a.n+" turned you down. Happiness −8.","bad")}render()};
+function evt(){const np=S.arts.filter(a=>!a.p),a=np.length?pick(np):null,r=Math.random();
+if(a&&r<.3)return modal(a.n+" wants a bigger cut after their last release.",[["Grant +5% ("+(a.r+5)+"%)",()=>{a.r+=5;a.h=Math.min(100,a.h+8);say(a.n+" is thrilled.");render()}],["Refuse",()=>{a.h=Math.max(0,a.h-10);say(a.n+" is furious.","bad");render()}]]);
+if(a&&r<.5){const m=Math.round(BM()*.5);return modal("A rival label is poaching "+a.n+"!",[["Match their offer ("+M(m)+")",()=>{if(S.cash>=m){S.cash-=m;a.h=Math.min(100,a.h+10);say("You kept "+a.n+".","good")}else{S.arts.splice(S.arts.indexOf(a),1);say(a.n+" left; you couldn’t afford to match.","bad")}render()}],["Let them go",()=>{S.arts.splice(S.arts.indexOf(a),1);say(a.n+" signed with a rival.","bad");render()}]])}
+if(S.leg>=15&&r<.7){const v=Math.round(T().cost*.1);S.cash+=v;S.tot+=v;S.leg+=2;return say("🎬 A film licenses a catalog track: +"+M(v)+", legacy +2.","good")}
+if(r<.85){const f=T().rec*6;return modal("A pipe burst in the studio.",[["Repair ("+M(f)+")",()=>{S.cash-=f;say("Repaired.");render()}],["Cut corners",()=>{S.qp=10;say("Your next album will suffer.","bad");render()}]])}
+say(pick(["A quiet year in the studio.","Nothing dramatic. The tape keeps rolling.","Rain on the roof, rough mixes on the speakers."]))}
+function yearEnd(){tickRo(S.en);S.en=0;S.yr++;S.age++;say("— Year "+S.yr+" —","yr");const c=costs();S.cash-=c;say("Overhead, salaries and upkeep: −"+M(c)+".");
+let inc=0,sm=0;S.albs.forEach(x=>{const n=Math.round(x.c*.08*MKT()*(.5+Math.random()));x.c+=n;inc+=Math.round(n*10*(1-x.r/100)*(1-PT()/100)*(1-(x.k||0)/100));const ci=CT.filter(t=>x.c>=t).length-1;if(ci>x.i){S.leg+=ci-x.i;x.i=ci;say("🏅 "+x.a+"’s "+x.t+" is now certified "+CERT[ci]+"!","star")}});
+S.arts.forEach(a=>{sm+=Math.round(a.fa*(.5+a.f/100)*Math.min(10,1+.3*a.rl)*(1+.1*a.vd+.08*CL("mst"))*MKT()*(1-a.r/100)*(1-PT()/100)*(1-(a.cn?a.cs/a.cn:0)/100));a.fa=Math.round(a.fa*(a.rl?1.03:.98));for(let i=0;i<S.stf.sw*2;i++)a.sg.push(mkS(a))});
+S.li=inc+sm;S.cash+=inc+sm;S.tot+=inc+sm;if(inc)say("Catalog sales: +"+M(inc)+".","good");if(sm)say("Streaming: +"+M(sm)+" ("+K(sm/.004)+" streams).","good");
+S.yrev=S.tot-S.t0;S.t0=S.tot;const rk0=rkn();S.riv.forEach(r=>{r.tot+=r.rv;r.rv=Math.round(r.rv*(1.05+.3*(1-Math.min(1,r.rv/3e8))+R(-10,12)/100)*(Math.random()<.1?(Math.random()<.5?.55:1.6):1))});const rk1=rkn();if(rk1<rk0)say("📰 You climbed to #"+rk1+" in the industry rankings!","star");else if(rk1>rk0)say("📰 A rival passed you. You’re now #"+rk1+" in the industry rankings.","bad");
+S.arts=S.arts.filter(a=>{a.d=0;if(a.p)return true;if(a.e){say(a.n+" left; the contract was never renewed.","bad");return false}a.y++;a.h=cl(Math.round(a.h+(TH()-a.h)*.35+(a.r-20)*.3+R(-6,6)),0,100);
+if(a.h<10&&Math.random()<.5){say(a.n+" quit the label, unhappy with the studio and team.","bad");return false}
+if(a.y>=a.L){a.e=1;say(a.n+"’s contract is up! Renegotiate or they’ll walk.","ev")}return true});
+S.arts.filter(a=>!a.p&&a.fa>=200).sort((x,y)=>y.fa-x.fa).slice(0,S.stf.tm).forEach(a=>tour(a,1));
+for(let i=0;i<S.stf.ar;i++)S.pool.push(mkP());S.pool=S.pool.slice(-6);S.en=12;
+if(Math.random()<.7)evt();render()}
+function end(c){S.ended=1;const top=S.albs.slice().sort((a,b)=>b.c-a.c)[0],v=S.leg>=100?["LEGENDARY LABEL","Your imprint will be studied for generations."]:S.leg>=40?["Industry Giant","A name every artist knows."]:S.leg>=10?["Respected Indie","A label with taste and staying power."]:["Boutique Label","Small, scrappy, and yours."];
+modal(c+"\n\n"+v[0]+"\n"+v[1]+"\n\n"+S.name+" Records · "+T().n+" · Year "+S.yr+"\nIndustry rank #"+rkn()+" of "+(S.riv.length+1)+" · Lifetime revenue "+M(S.tot)+"\nLegacy "+Math.round(S.leg)+" · Albums "+S.albs.length+" · Cash "+M(S.cash)+(top?"\nBest seller: "+top.t+" by "+top.a+" ("+K(top.c)+")":""),[["Play again",()=>{$("#game").hidden=true;$("#setup").hidden=false}]]);render()}
+const TABS=[["label","📊 Label"],["roster","🎤 Roster"],["scout","🔍 Scout"],["studio","🏢 Studio"],["team","👥 Team"],["hall","🏆 Hall"]];
+
+function visualCard(kind,icon,title,sub,color){return '<div class="visual-card '+kind+'"><div class="visual-art" style="background:linear-gradient(135deg,'+color+',#171827)">'+icon+'</div><div class="visual-meta"><b>'+String(title).replace(/[&<>]/g,'')+'</b><small>'+String(sub).replace(/[&<>]/g,'')+'</small></div></div>'}
+function refreshVisuals(){if(!S)return;const roomNames=["Closet studio","Garage studio","Home studio","Pro studio","Small label HQ","Pro label HQ","Big label HQ","Corporate campus"];const title=roomNames[S.tier-1]||T().n;const room=document.querySelector('#pixelRoom');room.style.setProperty('--scene-accent',(S.logo&&S.logo.color)||'#e0245e');$('#sceneTitle').textContent=title;$('#roomSign').textContent=(S.labelName||S.name+' Records').split(/\s+/).slice(0,2).join(' ').toUpperCase();$('#sceneYear').textContent='YEAR '+S.yr;const recording=S.ro.length>0;$('#sceneStatus').textContent=recording?'Album rollout in progress':S.en===0?'Year complete · review the books':S.arts.length+' artist'+(S.arts.length===1?'':'s')+' signed · '+S.en+' months remaining';$('#roomPerson').textContent=recording?'🎙️':S.arts.length>1?'🎤':'🧑‍🎤';$('#roomPerson2').textContent=S.tier>=4?'🎚️':S.arts.length>1?'🎧':'🎹';const shelf=$('#visualShelf');if(!shelf)return;let cards=[];const artists=S.arts.slice(0,5);artists.forEach((a,i)=>{const icons={'Pop':'🌟','Rock':'🎸','Hip-Hop':'🎤','R&B':'🎙️','Country':'🤠','Electronic':'🎛️'};const colors=['#8b5cf6','#db4774','#267f91','#b27a37','#4774bb'];cards.push(visualCard('artist',icons[a.gn]||'🎵',a.n,(a.p?'Founder artist':a.gn+' · '+K(a.fa)+' fans'),colors[i%colors.length]));});S.albs.slice(-3).reverse().forEach((a,i)=>cards.push(visualCard('album','✦',a.t,a.a+' · '+CERT[a.i||0],['#8b365f','#315b80','#a36d36'][i])));if(!cards.length)cards.push(visualCard('artist','🎤',S.name,'Founder artist', '#8b5cf6'));shelf.innerHTML=cards.join('');$('#shelfTitle').textContent=S.albs.length?'ARTISTS & RELEASES':'YOUR ROSTER';}
+
+function render(){const brand=S.logo||{symbol:"📀",color:"#e0245e"};const avatarEl=$(".av");avatarEl.childNodes[0].textContent=brand.symbol;avatarEl.style.background=brand.color;avatarEl.style.borderRadius=brand.shape==="circle"?"50%":brand.shape==="shield"?"12px 12px 18px 18px":"12px";document.documentElement.style.setProperty("--acc",brand.color);$("#nm").textContent=S.labelName||S.name+" Records";$("#rkb").textContent="#"+rkn();$("#rk").textContent="Year "+S.yr+" · "+T().n+" · age "+S.age+(S.neg?" · ⚠ "+S.neg+"/3 months in the red":"");const c=$("#cash");c.textContent=M(S.cash);c.className=S.cash<0?"neg":"";if(S.pc!=null&&Math.abs(S.cash-S.pc)>=1){const d=S.cash-S.pc,f=$("#fl");f.textContent=(d>0?"+":"")+M(d);f.className=d>0?"g":"r";void f.offsetWidth;f.className+=" fz"}S.pc=S.cash;
+const av=S.arts.reduce((s,a)=>s+a.h,0)/S.arts.length,B=[["🏆",S.leg,"#8b5cf6"],["⭐",Math.max(...S.arts.map(a=>a.f)),"#e0245e"],["😊",av,"#f5b301"],["🎚️",QB()*3,"#3b82f6"]];
+$("#bars").innerHTML=B.map(b=>"<div class=b><span>"+b[0]+"</span><i><u style='width:"+Math.min(100,b[1])+"%;background:"+b[2]+"'></u></i><em>"+Math.round(b[1])+"</em></div>").join("");
+$("#en").textContent=S.en?MO[12-S.en]+" · "+S.en+" left":"year done";$("#age").disabled=!!S.ended;$("#age").classList.toggle("pulse",!S.en&&!S.ended);panel()}
+const RIVALS=[["Neon Vinyl Records",15e4],["Redwood Sound Studios",4e5],["Blackbird Entertainment",12e5],["Golden Era Records",3e6],["Pulse Collective Studios",8e6],["Skyline Music Group",25e6],["Monolith Music",6e7]],mkR=()=>RIVALS.map(([n,b])=>{const rv=Math.round(b*(.7+Math.random()*.6));return{n,rv,tot:rv*R(2,6)}}),rkn=()=>1+S.riv.filter(r=>r.tot>S.tot).length;
+function money(){const ov=T().ov,en=S.eng?ENG[S.eng].pay:0,gr=COMP.reduce((s,c)=>{const l=CL(c.id);return s+(l?c.base*LC[l-1]*.03:0)},0),sf=STF.reduce((s,x)=>s+(S.stf[x.id]?x.sal[S.stf[x.id]-1]:0),0),tot=ov+en+gr+sf,
+cat=S.albs.reduce((s,x)=>s+Math.round(x.c*.08*MKT()*10*(1-x.r/100)*(1-PT()/100)*(1-(x.k||0)/100)),0),
+str=S.arts.reduce((s,a)=>s+Math.round(a.fa*(.5+a.f/100)*Math.min(10,1+.3*a.rl)*(1+.1*a.vd+.08*CL("mst"))*MKT()*(1-a.r/100)*(1-PT()/100)*(1-(a.cn?a.cs/a.cn:0)/100)),0);
+modal("💰 Cash "+M(S.cash)+(S.neg?" · ⚠ "+S.neg+"/3 months in the red":"")+"\n\nBill due when the year ends (when you press ▶)\n• Label overhead ("+T().n+"): −"+M(ov)+"\n• Engineer: −"+M(en)+"\n• Gear upkeep: −"+M(gr)+"\n• Staff salaries: −"+M(sf)+"\nTotal: −"+M(tot)+" (about "+M(tot/12)+" a month)\n\nEstimated income by then\n• Catalog sales: +"+M(cat)+"\n• Streaming: +"+M(str)+"\n\nProjected cash at year-end: "+M(S.cash-tot+cat+str)+"\nThis doesn’t count albums, tours or deals you make before then.",[["Close",()=>{}]])}
+function board(){const L=[{n:S.name+" Records",tot:S.tot,rv:S.yrev,me:1},...S.riv.map(r=>({n:r.n,tot:r.tot,rv:r.rv}))].sort((a,b)=>b.tot-a.tot),tn=rv=>LB[[0,1e5,5e5,2e6,6e6,2e7,6e7,2e8].filter(t=>rv>=t).length-1].n;
+modal("🏆 Label rankings · lifetime revenue\n\n"+L.map((x,i)=>(i+1)+". "+(x.me?"⭐ ":"")+x.n+(x.me?" (you)":"")+"\n     "+tn(x.rv)+" · "+M(x.tot)+" total · "+M(x.rv)+" last year").join("\n")+"\n\nOut-earn them all for the high score.",[["Close",()=>{}]])}
+const sub={roster:"art",studio:"rec",team:"pro"},SUBS={roster:[["art","🎤 Artists"],["ro","📣 Rollouts"]],studio:[["rec","🎙 Recording"],["mix","🎛 Mix & master"],["spc","🛋 Spaces"],["eng","👷 Engineer"],["bld","🏢 Building"]],team:[["pro","🎹 Producers"],["stf","👥 Staff"]]},GK={"Room":"rec","Recording chain":"rec","Mix & master":"mix","Creative spaces":"spc"},pips=(l,m)=>"●".repeat(l)+"○".repeat(m-l);
+const TT={label:"📊 Label overview",roster:"🎤 Roster",scout:"🔍 Scout talent",studio:"🏢 Studio",team:"👥 Team",hall:"🏆 Hall of Fame"};
+function panel(){document.querySelectorAll(".nv").forEach(b=>{const k=b.dataset.t,n=k=="roster"?S.arts.filter(a=>a.e).length:k=="scout"&&S.arts.length<S.tier?S.pool.length:0,u=b.querySelector("u");b.classList.toggle("on",k==tab);u.textContent=n||"";u.hidden=!n});
+$("#sheet").hidden=!tab;if(!tab)return;$("#stl").textContent=TT[tab];const ch=$("#chips"),sl2=SUBS[tab];ch.innerHTML="";ch.hidden=!sl2;if(sl2)sl2.forEach(x=>mk(ch,x[1],0,()=>{sub[tab]=x[0];render()},sub[tab]==x[0]?"on":""));
+const p=$("#acts"),st=p.scrollTop,off=S.ended;p.innerHTML="";
+if(tab=="label"){row(p,T().n+" · "+S.arts.length+"/"+S.tier+" artists · "+K(S.arts.reduce((s,a)=>s+a.fa,0))+" total fans · Legacy "+Math.round(S.leg)+". Yearly costs "+M(costs())+(PT()?" · producers take "+PT()+"% of sales":"")+". Last year’s catalog and streaming income: "+M(S.li)+". Fans set your minimum sales and your tour crowds."+(S.ro.length?" In rollout: "+S.ro.map(r=>r.t+" ("+r.pre+" mo)").join(", ")+".":""));
+mk(p,"📣 Marketing blitz<small>"+M(T().rec*4)+" · 1 month · your next release sells 60% more</small>",off||S.cmp||S.cash<T().rec*4||S.en<1,()=>{if(use()){S.cash-=T().rec*4;S.cmp=1;say("Marketing blitz booked for the next release.")}render()});
+mk(p,"🏁 Retire and see your legacy",off,()=>modal("Wrap up the label and see your final legacy?",[["Yes, retire",()=>end("You sold the label and retired.")],["Keep going",()=>{}]]))}
+if(tab=="roster"){if(sub.roster=="ro"){row(p,S.ro.length?"Albums in rollout. Tap one to build hype before release day.":"No albums in rollout. Record one from an artist’s menu.");S.ro.forEach(r=>mk(p,"📣 "+r.t+" by "+r.a.n+"<small>Releases in "+r.pre+" month"+(r.pre==1?"":"s")+" · Hype "+r.hype+"</small>",off,()=>roMenu(r.a)))}
+else{row(p,"Tap an artist to write songs, record, release singles, shoot videos, tour, train or renegotiate. Re-sign anyone marked ⚠ before the year ends.");S.arts.forEach(a=>mk(p,"🎤 "+a.n+(a.p?" (you)":"")+(a.e?" ⚠":"")+(S.ro.some(x=>x.a==a)?" 📣":"")+"<small>"+a.gn+" · Talent "+a.t+" · Fame "+Math.round(a.f)+" · Fans "+K(a.fa)+" · Happy "+a.h+" · "+a.sg.length+" songs"+(a.p?"":" · keeps "+a.r+"% · "+a.y+"/"+a.L+" yrs")+"</small>",off,()=>artMenu(a)))}}
+if(tab=="scout"){row(p,"Roster "+S.arts.length+"/"+S.tier+(S.arts.length>=S.tier?". Full: upgrade your studio to sign more.":". Tap a prospect to negotiate."));
+mk(p,"🔍 Scout new talent<small>1 month · replaces the pool with fresh prospects</small>",off||S.en<1,()=>{if(use()){S.pool=[mkP(),mkP(),mkP()];for(let i=0;i<S.stf.ar;i++)S.pool.push(mkP());say("You scouted "+S.pool.length+" new prospects.")}render()});
+S.pool.forEach(a=>mk(p,"🎧 "+a.n+"<small>Talent "+a.t+" · Fame "+Math.round(a.f)+" · Fans "+K(a.fa)+" · Happy "+a.h+" · "+a.sg.length+" songs</small>",off||S.arts.length>=S.tier,()=>nego(a,0)))}
+if(tab=="studio"){const gq=GQ(),gc=GC(),sb=sub.studio;row(p,"Quality bonus +"+QB()+" (gear "+Math.min(gq,gc)+(gq>gc?" of "+gq+", limited by your engineer":"")+" × room "+RM().toFixed(1)+", engineer +"+(S.eng?ENG[S.eng].b:0)+", tier +"+Math.round(S.tier*1.5)+").");
+if(sb=="bld"){row(p,"Current: "+T().n+" · "+S.arts.length+"/"+S.tier+" artists · recording "+M(T().rec)+" per album · overhead "+M(T().ov)+"/yr.");const nx=LB[S.tier];if(nx)mk(p,"🏢 Upgrade to "+nx.n+" "+pips(S.tier,8)+"<small>"+M(nx.cost)+" · room for "+(S.tier+1)+" artists · bigger budgets</small>",off||S.cash<nx.cost,()=>{S.cash-=nx.cost;S.tier++;S.leg+=S.tier;say("📀 "+nx.n+" is open! Room for "+S.tier+" artists.","star");render()});else row(p,"Corporate label reached: fully upgraded.")}
+else if(sb=="eng"){const nx=ENG[S.eng+1];row(p,"Engineers cost a yearly salary. A better engineer also lets you use more of your gear.");if(nx)mk(p,"👷 Hire "+nx.n+" "+pips(S.eng,4)+"<small>"+M(nx.pay)+"/yr · +"+nx.b+" quality · uses "+(S.eng+1<4?"up to "+GCV[S.eng+1]:"all")+" gear quality</small>",off,()=>{S.eng++;say("You hired: "+nx.n+".","good");render()});else row(p,"You have the best engineer in the business.");if(S.eng)mk(p,"Step down to "+(S.eng>1?ENG[S.eng-1].n:"no engineer")+"<small>currently paying "+M(ENG[S.eng].pay)+"/yr</small>",off,()=>{S.eng--;render()})}
+else COMP.filter(c=>GK[c.g]==sb).forEach(c=>{const l=CL(c.id),cost=c.base*LC[l];mk(p,"🔧 "+c.n+" "+pips(l,3)+"<small>"+(l?"Now: "+c.lv[l-1]+" · ":"")+c.d+(l<3?" · Upgrade to "+c.lv[l]+": "+M(cost)+" (upkeep "+M(cost*.03)+"/yr)":" · maxed")+"</small>",off||l>=3||S.cash<cost,()=>{S.cash-=cost;S.cp[c.id]=l+1;say("Studio upgraded: "+c.lv[l]+" ("+c.n+").","good");render()})})}
+if(tab=="team"){if(sub.team=="stf"){row(p,"Staff cost yearly salaries. Tap to upgrade a department.");STF.forEach(x=>{const L=S.stf[x.id];mk(p,"👥 "+x.n+" "+pips(L,3)+"<small>"+x.d+" · "+(L<3?"upgrade: "+M(x.sal[L])+"/yr":"max level · tap to downsize")+"</small>",off,()=>{S.stf[x.id]=L<3?L+1:0;render()})})}
+else{const L=S.pro.length,o=PRO[L];row(p,"Producers take a cut of artist sales but boost every release. Now: "+(L?PRO[L-1].n+" · team takes "+PT()+"% for +"+Math.round(PM()*100)+"% sales":"no producers")+".");
+if(o)mk(p,"🎹 Hire "+o.n+" "+pips(L,6)+"<small>fee "+M(o.fee)+" · takes "+o.cut+"% · +"+Math.round(o.m*100)+"% sales · needs legacy "+o.lg+"</small>",off||S.leg<o.lg||S.cash<o.fee,()=>{S.cash-=o.fee;S.pro.push(L);say("You hired "+o.n+".","good");render()});else row(p,"Your producer team is complete.");
+if(L)mk(p,"Let go of "+PRO[L-1].n+"<small>stop giving up that cut</small>",off,()=>{S.pro.pop();render()})}}
+if(tab=="hall"){const L=S.albs.slice().sort((a,b)=>b.c-a.c).slice(0,10);row(p,S.albs.length+" albums · "+K(S.albs.reduce((s,a)=>s+a.c,0))+" copies sold. Higher legacy makes certifications easier.");
+L.forEach((a,i)=>{const d=document.createElement("div");d.className="lg"+(a.i>=3?" star":a.i?" good":"");d.textContent=(i+1)+". "+a.t+" by "+a.a+" · "+K(a.c)+" copies · "+sr(a.q)+" "+a.q+(a.i?" · "+CERT[a.i]:"");p.appendChild(d)});if(!L.length)row(p,"Record albums to build your top 10.")}
+p.scrollTop=st}
+let chosenSymbol="✦",chosenColor="#e0245e",chosenShape="rounded",chosenFont="modern";
+function updateLogoPreview(){const label=document.querySelector("#labelName").value.trim()||((document.querySelector("#name").value.trim()||"YOUR NAME")+" RECORDS");document.querySelector("#previewName").textContent=label.toUpperCase();document.querySelector("#previewMark").textContent=chosenSymbol;document.querySelector("#logoPreview").style.setProperty("--logo-accent",chosenColor);document.querySelector("#logoPreview").dataset.shape=chosenShape;document.querySelector("#logoPreview").dataset.font=chosenFont}
+document.querySelector("#name").addEventListener("input",()=>{if(!document.querySelector("#labelName").dataset.edited)updateLogoPreview()});
+document.querySelector("#labelName").addEventListener("input",e=>{e.target.dataset.edited="1";updateLogoPreview()});
+document.querySelectorAll("#logoSymbols .logo-option").forEach(b=>b.addEventListener("click",()=>{document.querySelectorAll("#logoSymbols .logo-option").forEach(x=>x.classList.remove("selected"));b.classList.add("selected");chosenSymbol=b.dataset.symbol;updateLogoPreview()}));
+document.querySelectorAll(".color-option").forEach(b=>b.addEventListener("click",()=>{document.querySelectorAll(".color-option").forEach(x=>x.classList.remove("selected"));b.classList.add("selected");chosenColor=b.dataset.color;updateLogoPreview()}));
+updateLogoPreview();
+$("#start").onclick=()=>{const n=$("#name").value.trim()||"Alex Rivers";S={name:n,labelName:document.querySelector("#labelName").value.trim()||n+" Records",logo:{symbol:chosenSymbol||"✦",color:chosenColor,shape:chosenShape,font:chosenFont},age:22,yr:1,cash:1e5,leg:0,tier:1,stu:0,eng:0,pro:[],stf:{ar:0,mk:0,tm:0,sw:0},cp:{},ro:[],neg:0,tot:0,t0:0,yrev:0,riv:mkR(),arts:[{n,t:30,f:0,h:100,r:0,L:99,y:0,e:0,d:0,p:1,gn:pick(GN),fa:30,rl:0,vd:0}],pool:[],albs:[],en:12,cmp:0,qp:0,li:0,ended:0};S.pool=[mkP(),mkP(),mkP()];S.arts[0].sg=Array.from({length:6},()=>mkS(S.arts[0]));tab=null;
+$("#setup").hidden=true;$("#game").hidden=false;$("#log").innerHTML="";
+say("— Year 1 —","yr");say("You opened "+S.labelName+" in a closet studio with $100,000 and one artist: you.");say("Each year has 12 months. Songwriting, singles, videos, scouting and marketing take a month; albums and tours take two. Sign talent in the Scout tab and negotiate the deal.","ev");render()};
+$("#age").onclick=()=>{if(!S.ended)yearEnd()};
+document.querySelectorAll(".nv").forEach(b=>b.onclick=()=>{tab=tab==b.dataset.t?null:b.dataset.t;render()});
+$("#hl").onclick=()=>{tab=tab=="hall"?null:"hall";render()};$("#hd").onclick=()=>{tab=tab=="label"?null:"label";render()};$("#sc2").onclick=()=>{tab=null;render()};$(".av").onclick=board;$(".cp").onclick=money;
+
+/* ENCORE EXPANSION PACK — personalities, living industry, business deals, persistence */
+document.querySelectorAll("#logoShapes .logo-option").forEach(b=>b.addEventListener("click",()=>{document.querySelectorAll("#logoShapes .logo-option").forEach(x=>x.classList.remove("selected"));b.classList.add("selected");chosenShape=b.dataset.shape;updateLogoPreview()}));
+document.querySelectorAll("#logoFonts .logo-option").forEach(b=>b.addEventListener("click",()=>{document.querySelectorAll("#logoFonts .logo-option").forEach(x=>x.classList.remove("selected"));b.classList.add("selected");chosenFont=b.dataset.font;updateLogoPreview()}));
+const SAVE_KEY="encore_record_label_tycoon_save_v2";
+const PERSONALITIES=["Perfectionist","Workhorse","Party animal","Introvert","People person","Trendsetter","Old soul","Entrepreneur","Rebel","Collaborator"];
+const GENRE_NOTES={"Pop":"bright hooks and big choruses","Rock":"live energy and guitar-driven records","Hip-Hop":"rhythm, bars and production","R&B":"vocals, atmosphere and groove","Country":"storytelling and authenticity","Electronic":"sound design and dance-floor momentum"};
+const DEALS=[
+ {id:"dist",name:"Distribution partnership",desc:"A distributor puts your releases in front of more listeners.",cost:0,annual:0,boost:.18,term:3},
+ {id:"pub",name:"Publishing administration",desc:"Collect publishing income from your catalog in exchange for a share.",cost:25000,annual:0,boost:.12,term:4},
+ {id:"merch",name:"Merchandise operation",desc:"Build a merch store and earn from your artists’ fanbases.",cost:50000,annual:12000,boost:.08,term:0},
+ {id:"tour",name:"Touring division",desc:"A dedicated team improves tour margins and artist development.",cost:100000,annual:35000,boost:.15,term:0}
+];
+function enrich(a){if(!a)return a;if(!a.personality){a.personality=pick(PERSONALITIES);a.loyalty=R(45,80);a.ambition=R(35,85);a.scandalRisk=R(5,35);a.pref=pick(GN);a.relationship=R(45,80);a.lastDrama="";}return a}
+function enrichAll(){if(!S)return;[...(S.arts||[]),...(S.pool||[])].forEach(enrich);}
+function initExpansion(){
+ S.deals=S.deals||{};S.pub=S.pub||0;S.merch=S.merch||0;S.dist=S.dist||0;S.touring=S.touring||0;S.awards=S.awards||0;S.catalogs=S.catalogs||[];S.trend=S.trend||pick(GN);S.trendStrength=S.trendStrength||R(1,3);S.industryYear=S.industryYear||0;S.rivalHeat=S.rivalHeat||0;S.careerVersion=2;
+ enrichAll();
+}
+let saveOff=false;
+function saveGame(){if(saveOff)return;try{if(S&&S.ended){localStorage.removeItem(SAVE_KEY);$("#continue").style.display="none";}else if(S)localStorage.setItem(SAVE_KEY,JSON.stringify(S));}catch(e){/* Private browsing or file-origin storage may be unavailable. */}}
+function loadGame(){try{const raw=localStorage.getItem(SAVE_KEY);if(!raw)return false;const data=JSON.parse(raw);if(!data||!data.name||!Array.isArray(data.arts))return false;S=data;S.labelName=S.labelName||S.name+" Records";S.logo=S.logo||{symbol:"📀",color:"#e0245e"};S.logo.shape=S.logo.shape||"rounded";S.logo.font=S.logo.font||"modern";S.logo.symbol=S.logo.symbol||"✦";S.pool=S.pool||[];S.ro=S.ro||[];S.albs=S.albs||[];S.cp=S.cp||{};S.pro=S.pro||[];S.stf=S.stf||{ar:0,mk:0,tm:0,sw:0};S.riv=S.riv||mkR();initExpansion();tab=null;$("#setup").hidden=true;$("#game").hidden=false;$("#log").innerHTML="";say("Welcome back. Your saved label career has been restored.","good");render();return true}catch(e){return false}}
+const _startEncore=$("#start").onclick;
+$("#start").onclick=()=>{saveOff=false;_startEncore();initExpansion();say("Your artists have personalities, ambitions and relationships. The industry is always moving—even when you aren’t looking.","ev");saveGame();};
+try{$("#continue").style.display=localStorage.getItem(SAVE_KEY)?"block":"none";}catch(e){$("#continue").style.display="none";}
+$("#continue").onclick=()=>{saveOff=false;if(!loadGame())modal("No usable saved career was found.",[["Close",()=>{}]])};
+const _renderEncore=render;
+render=function(){_renderEncore();if(S){enrichAll();refreshVisuals();saveGame();}};
+const _artMenuEncore=artMenu;
+artMenu=function(a){enrich(a);const p=a.personality;const old=modal;_artMenuEncore(a);const mc=$("#mt");if(mc&&$("#modal").hidden===false){mc.textContent+="\n\nPERSONALITY: "+p+"\nAmbition "+a.ambition+" · Loyalty "+a.loyalty+" · Relationship "+a.relationship+"\nCreative preference: "+a.pref+"\nScandal risk: "+a.scandalRisk+"/100";}};
+// Add a new Industry destination without disturbing the original five tabs.
+TT.industry="🌎 Industry & business";
+const _panelEncore=panel;
+panel=function(){_panelEncore();if(tab!=="industry")return;const p=$("#acts"),st=p.scrollTop;p.innerHTML="";row(p,"The music business keeps moving. Current genre trend: "+S.trend+" (strength "+S.trendStrength+"/3). Awards won: "+S.awards+". Rival pressure: "+S.rivalHeat+"/100.");
+ row(p,"BUSINESS DIVISIONS · Active deals change your revenue and costs.");
+ DEALS.forEach(d=>{const active=!!S.deals[d.id];mk(p,(active?"✅ ":"🤝 ")+d.name+"<small>"+(active?"Active":"Setup "+M(d.cost))+" · "+d.desc+(d.annual?" · upkeep "+M(d.annual)+"/yr":"")+"</small>",!!S.ended||active||S.cash<d.cost||S.en<1,()=>{if(!use(1))return;S.cash-=d.cost;S.deals[d.id]=1;if(d.id==="dist")S.dist=1;if(d.id==="pub")S.pub=1;if(d.id==="merch")S.merch=1;if(d.id==="tour")S.touring=1;say(d.name+" is now part of your business.","good");render()})});
+ row(p,"ARTIST RELATIONS · Keep your roster happy before a rival comes calling.");
+ S.arts.filter(a=>!a.p).forEach(a=>{enrich(a);mk(p,"🫶 Check in with "+a.n+"<small>Relationship "+a.relationship+" · Loyalty "+a.loyalty+" · "+a.personality+"</small>",!!S.ended||S.en<1,()=>{if(use(1)){a.relationship=cl(a.relationship+18,0,100);a.h=cl(a.h+8,0,100);a.loyalty=cl(a.loyalty+8,0,100);say("You made time for "+a.n+". Your relationship improved.","good")}render()})});
+ row(p,"CATALOG INVESTMENTS · Buy an independent artist’s back catalog for recurring income.");
+ mk(p,"📚 Acquire an indie catalog ("+M(Math.max(15000,Math.round(T().cost*.8)))+")<small>One-time purchase · adds a modest annual royalty stream</small>",!!S.ended||S.cash<Math.max(15000,Math.round(T().cost*.8))||S.en<1,()=>{const cost=Math.max(15000,Math.round(T().cost*.8));if(!use(1))return;S.cash-=cost;const yearly=Math.round(cost*(.12+Math.random()*.16));S.catalogs.push({name:pick(["Northbound Songs","Blue Room Publishing","Paper Moon Masters","Afterglow Catalog","Side Street Records"]),yearly,age:0});say("Catalog acquired for "+M(cost)+". Expected annual income: "+M(yearly)+".","good");render()});
+ S.catalogs.forEach(c=>row(p,"📀 "+c.name+" · estimated "+M(c.yearly)+" per year"));
+ mk(p,"💾 Save career now",false,()=>{saveGame();say("Career saved on this device.","good")});
+ mk(p,"🗑️ Delete saved career",false,()=>modal("Permanently delete the saved career on this device?",[["Delete save",()=>{saveOff=true;localStorage.removeItem(SAVE_KEY);say("Saved career deleted.","bad");$("#continue").style.display="none"}],["Cancel",()=>{}]]));p.scrollTop=st;};
+// Revenue additions and annual world simulation.
+const _yearEndEncore=yearEnd;
+yearEnd=function(){
+ if(!S||S.ended)return;
+ const oldTrend=S.trend;S.industryYear++;
+ if(Math.random()<.58){S.trend=pick(GN.filter(g=>g!==oldTrend));S.trendStrength=R(1,3);say("📈 Industry trend shift: "+S.trend+" is heating up. "+GENRE_NOTES[S.trend]+".","ev");}
+ enrichAll();
+ S.arts.forEach(a=>{if(a.p)return;const p=a.personality;if(p==="Workhorse")a.loyalty=cl(a.loyalty+2,0,100);if(p==="Entrepreneur")a.ambition=cl(a.ambition+2,0,100);if(a.h<40)a.relationship=cl(a.relationship-4,0,100);else a.relationship=cl(a.relationship+1,0,100);});
+ _yearEndEncore();
+ if(S.ended)return;
+ // Divisions produce additional revenue, but have real operating costs.
+ let extra=0,upkeep=0;
+ if(S.dist)extra+=Math.round(S.li*.12);
+ if(S.pub)extra+=Math.round(S.li*.08);
+ if(S.merch)extra+=S.arts.reduce((v,a)=>v+Math.round(a.fa*(.08+a.f/500)),0)*5;
+ if(S.touring)extra+=S.arts.reduce((v,a)=>v+Math.round(a.fa*.035),0)*8;
+ upkeep+=(S.merch?12000:0)+(S.touring?35000:0);
+ S.catalogs.forEach(c=>{c.age++;extra+=c.yearly;});
+ if(extra){S.cash+=extra;S.tot+=extra;S.li+=extra;say("Business divisions & acquired catalogs: +"+M(extra)+".","good");}
+ if(upkeep){S.cash-=upkeep;say("Division operating costs: −"+M(upkeep)+".","bad");}
+ // Rival labels expand and sign artists, raising competition over time.
+ S.rivalHeat=cl(S.rivalHeat+R(2,8),0,100);
+ S.riv.forEach(r=>{r.rv=Math.round(r.rv*(1.04+Math.random()*.07));r.tot+=r.rv;});
+ if(Math.random()<.28){const rival=pick(S.riv);rival.rv+=Math.round(rival.rv*.35);rival.tot+=rival.rv;say("📰 "+rival.n+" signed a breakout act and is gaining ground.","ev");}
+ // Artist retention responds to personality, relationships and loyalty.
+ S.arts.slice().forEach(a=>{if(a.p)return;let risk=a.scandalRisk/100*.08+(a.ambition/100)*.035-(a.loyalty/100)*.05-(a.relationship/100)*.04;if(a.h<35)risk+=.08;if(a.e)risk+=.12;if(Math.random()<risk){const rival=pick(S.riv);const demand=Math.round(BM()*(.35+a.ambition/180));modal("🚨 Rival offer: "+rival.n+" is pursuing "+a.n+". They want a bigger platform and a better deal.",[["Counteroffer ("+M(demand)+")",()=>{if(S.cash>=demand){S.cash-=demand;a.r=Math.min(70,a.r+5);a.h=cl(a.h+12,0,100);a.loyalty=cl(a.loyalty+12,0,100);a.relationship=cl(a.relationship+8,0,100);say(a.n+" stayed after you improved the deal.","good")}else{S.arts.splice(S.arts.indexOf(a),1);say(a.n+" left for "+rival.n+". You couldn't match the offer.","bad")}render()}],["Wish them well",()=>{S.arts.splice(S.arts.indexOf(a),1);say(a.n+" signed with "+rival.n+".","bad");render()}]]);}});
+ // Awards create a prestige bump and a meaningful cash bonus.
+ if(S.albs.length&&Math.random()<.22){const best=S.albs.slice().sort((a,b)=>b.q-a.q)[0];if(best.q>=72){const prize=Math.round(T().rec*8+best.q*1000);S.awards++;S.leg+=3;S.cash+=prize;S.tot+=prize;say("🏆 Award season: "+best.t+" by "+best.a+" wins a major industry award! +"+M(prize)+" and legacy +3.","star");}}
+ // A single headline event per year keeps the event queue readable.
+ if($("#modal").hidden&&Math.random()<.16){const candidates=S.arts.filter(a=>!a.p&&a.scandalRisk>=20);if(candidates.length){const a=pick(candidates),cost=Math.round(BM()*(.25+a.scandalRisk/150));modal("🚨 PR crisis: a story about "+a.n+" is spreading. Their "+a.personality.toLowerCase()+" reputation is under scrutiny.",[["Bring in crisis PR ("+M(cost)+")",()=>{if(S.cash>=cost){S.cash-=cost;a.h=cl(a.h+4,0,100);a.relationship=cl(a.relationship+5,0,100);say("Your PR team contained the story around "+a.n+".","good")}else{a.f=Math.max(0,a.f-3);a.h=Math.max(0,a.h-8);say("You couldn't afford crisis PR. The story damaged "+a.n+"’s momentum.","bad")}render()}],["Address it publicly",()=>{a.relationship=cl(a.relationship+8,0,100);a.loyalty=cl(a.loyalty+4,0,100);a.f=Math.max(0,a.f-1);say(a.n+" appreciated your honesty, though the headlines linger.","ev");render()}],["Ignore the headlines",()=>{a.h=Math.max(0,a.h-12);a.loyalty=cl(a.loyalty-8,0,100);say("The story kept growing. "+a.n+" felt abandoned.","bad");render()}]]);}}
+ render();
+};
+// Trend-aware releases: trend boosts demand; being out of step slightly reduces it.
+const _launchEncore=launch;
+launch=function(r){const before=S.cash;_launchEncore(r);const factor=r.a.gn===S.trend?1+.10*S.trendStrength:.96;const alb=S.albs[S.albs.length-1];if(alb){const bonus=Math.round(alb.c*(factor-1));alb.c+=bonus;const rev=Math.round(bonus*10*(1-alb.r/100)*(1-PT()/100));S.cash+=rev;S.tot+=rev;if(bonus)say("Trend effect: "+(factor>1?"the genre is hot":"the market cooled")+". Additional catalog impact "+M(rev)+".",factor>1?"good":"ev");}};
+const _singleEncore=single;
+single=function(a,s){const cashBefore=S.cash;_singleEncore(a,s);if(a.gn===S.trend){const boost=Math.round(Math.max(0,S.cash-cashBefore)*(.06*S.trendStrength));S.cash+=boost;S.tot+=boost;if(boost)say("The "+S.trend+" trend helped the single: +"+M(boost)+".","good");}};
+const _tourEncore=tour;
+tour=function(a,auto){const before=S.cash;_tourEncore(a,auto);if(S.touring&&S.cash>before){const bonus=Math.round((S.cash-before)*.15);S.cash+=bonus;S.tot+=bonus;say("Touring division added +"+M(bonus)+" in improved margins.","good");}};
+// Add personality context to prospects and artist roster labels.
+const _panelForLabels=panel;
+// Ensure state is persisted after every meaningful UI refresh, including event callbacks.
+window.addEventListener("beforeunload",saveGame);
+
+</script></body></html>
