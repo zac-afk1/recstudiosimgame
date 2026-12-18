@@ -247,7 +247,7 @@ const ch=(a,r,b,L)=>{const D=22+a.t*.45+Math.min(30,a.f/8),O=r*1.4+a.h*.3+Math.m
 const mk=(p,h,dis,fn,cls)=>{const b=document.createElement("button");b.innerHTML=h;b.disabled=!!dis;if(cls)b.className=cls;b.onclick=fn;p.appendChild(b);return b};
 const row=(p,t)=>{const d=document.createElement("div");d.className="inf";d.textContent=t;p.appendChild(d)};
 function say(t,c){const d=document.createElement("div");d.className="lg "+(c||"");d.textContent=t;$("#log").appendChild(d);const sc=$("#bodyScroll");if(sc&&$("#feedView")&&!$("#feedView").hidden)sc.scrollTop=sc.scrollHeight}
-const modalQ=[];function openModal(t,cs){$("#mt").textContent=t;const b=$("#mb");b.innerHTML="";cs.forEach(c=>{const x=document.createElement("button");x.textContent=c[0];x.className=/^(Close|Back|Keep going)/.test(c[0])?"sec":"";x.onclick=()=>{$("#modal").hidden=true;try{c[1]()}finally{nextModal()}};b.appendChild(x)});$("#modal").hidden=false}function nextModal(){if(!$("#modal").hidden||!modalQ.length)return;const q=modalQ.shift();openModal(q[0],q[1])}function modal(t,cs){if(!$("#modal").hidden||modalQ.length){modalQ.push([t,cs]);return}openModal(t,cs)}
+const modalQ=[];function openModal(t,cs){$("#mt").textContent=t;const b=$("#mb");b.innerHTML="";cs.forEach(c=>{const x=document.createElement("button");x.textContent=c[0];x.className=/^(Close|Back|Keep going|Pass|Decline|Say no|Skip it|Stay out of it|Turn it down|Head home early|Wish them well|Ignore|Cut corners|Refuse|Forbid it|Let them sort it out|Let them go|Save it for the next session|Tell them to push through|Send a heartfelt pitch instead|Walk away|Cancel)/.test(c[0])?"sec":"";x.onclick=()=>{$("#modal").hidden=true;try{c[1]()}finally{nextModal()}};b.appendChild(x)});$("#modal").hidden=false}function nextModal(){if(!$("#modal").hidden||!modalQ.length)return;const q=modalQ.shift();openModal(q[0],q[1])}function modal(t,cs){if(!$("#modal").hidden||modalQ.length){modalQ.push([t,cs]);return}openModal(t,cs)}
 const use=(n=1)=>{if(S.en<n){say("Not enough months left this year.","bad");return 0}S.en-=n;tickRo(n);return S.ended?0:1};
 function recAlb(a,tr){const avg=tr.reduce((s,x)=>s+x.r*(x.fc<0?1.1:1),0)/tr.length,q=Math.max(5,Math.round((avg*.55+a.t*.2+QB()*.8+R(0,10)-S.qp)*(.75+a.h/200))),t="“"+pick(AD)+" "+pick(AN)+"”";S.qp=0;S.cash-=T().rec;a.sg=a.sg.filter(x=>!tr.includes(x));S.ro.push({a,tr,t,q,pre:3,hype:0});say(a.n+" recorded "+t+" ("+sr(Math.min(100,q))+" "+Math.min(100,q)+"/100). Release is set for 3 months out. Open the artist’s album rollout to build hype first.","ev")}
 function launch(r){const a=r.a,tr=r.tr,q=r.q,rt=Math.min(100,q),sb=tr.filter(x=>x.sg).length*.04;
@@ -346,11 +346,11 @@ if(tab=="label"){row(p,T().n+" · "+S.arts.length+"/"+S.tier+" artists · "+K(S.
 mk(p,"📣 Marketing blitz<small>"+M(T().rec*4)+" · 1 month · your next release sells 60% more</small>",off||S.cmp||S.cash<T().rec*4||S.en<1,()=>{if(use()){S.cash-=T().rec*4;S.cmp=1;say("Marketing blitz booked for the next release.")}render()});
 row(p,"👤 You · age "+S.age+" · Health "+Math.round(S.hp==null?85:S.hp)+" · Happiness "+Math.round(S.joy==null?75:S.joy)+". Life events pop up when you age up. Retire or keep working — this label is your life’s work.");
 const vac=Math.max(2000,Math.round(T().rec*1.2));
-mk(p,"🌴 Take a vacation<small>"+M(vac)+" · 1 month · restores health and happiness</small>",off||S.cash<vac||S.en<1,()=>{if(use()){S.cash-=vac;S.hp=cl((S.hp==null?85:S.hp)+R(9,15),0,100);S.joy=cl((S.joy==null?75:S.joy)+R(10,16),0,100);say("You took a real vacation. You feel rested and sharp.","good")}render()});
-mk(p,"🏋️ Work out and sleep early<small>1 month · free · health improves</small>",off||S.en<1,()=>{if(use()){S.hp=cl((S.hp==null?85:S.hp)+R(3,6),0,100);S.joy=cl((S.joy==null?75:S.joy)+2,0,100);say("A month of early nights and long walks. Health improves.","good")}render()});
+mk(p,"🌴 Take a vacation<small>"+M(vac)+" · 1 month · restores health and happiness</small>",off||S.cash<vac||S.en<1,()=>{if(use()){S.cash-=vac;S.hp=boost(S.hp==null?85:S.hp,R(9,15));S.joy=boost(S.joy==null?75:S.joy,R(10,16));say("You took a real vacation. You feel rested and sharp.","good")}render()});
+mk(p,"🏋️ Work out and sleep early<small>1 month · free · health improves</small>",off||S.en<1,()=>{if(use()){S.hp=boost(S.hp==null?85:S.hp,R(3,6));S.joy=boost(S.joy==null?75:S.joy,2);say("A month of early nights and long walks. Health improves.","good")}render()});
 mk(p,"🏁 Retire and see your legacy",off,()=>modal("Wrap up the label and see your final legacy?",[["Yes, retire",()=>end("You sold the label and retired.")],["Keep going",()=>{}]]))}
 if(tab=="roster"){if(sub.roster=="ro"){row(p,S.ro.length?"Albums in rollout. Tap one to build hype before release day.":"No albums in rollout. Record one from an artist’s menu.");S.ro.forEach(r=>mk(p,"📣 "+r.t+" by "+r.a.n+"<small>Releases in "+r.pre+" month"+(r.pre==1?"":"s")+" · Hype "+r.hype+"</small>",off,()=>roMenu(r.a)))}
-else{row(p,"Tap an artist to write songs, record, release singles, shoot videos, tour, train or renegotiate. Re-sign anyone marked ⚠ before the year ends.");S.arts.forEach(a=>mk(p,"🎤 "+a.n+(a.p?" (you)":"")+(a.e?" ⚠":"")+(S.ro.some(x=>x.a==a)?" 📣":"")+"<small>"+a.gn+" · Talent "+a.t+" · Fame "+Math.round(a.f)+" · Fans "+K(a.fa)+" · Happy "+a.h+" · ♥ "+(a.relationship==null?50:Math.round(a.relationship))+" · "+a.sg.length+" songs"+(a.p?"":" · keeps "+a.r+"% · "+a.y+"/"+a.L+" yrs")+"</small>",off,()=>artMenu(a)))}}
+else{row(p,"Tap an artist to write songs, record, release singles, shoot videos, tour, train or renegotiate. Re-sign anyone marked ⚠ before the year ends.");S.arts.forEach(a=>mk(p,"🎤 "+a.n+(a.p?" (you)":"")+(a.e?" ⚠":"")+(S.ro.some(x=>x.a==a)?" 📣":"")+"<small>"+a.gn+" · Talent "+a.t+" · Fame "+Math.round(a.f)+" · Fans "+K(a.fa)+" · Happy "+a.h+(a.p?"":" · ♥ "+(a.relationship==null?50:Math.round(a.relationship)))+" · "+a.sg.length+" songs"+(a.p?"":" · keeps "+a.r+"% · "+a.y+"/"+a.L+" yrs")+"</small>",off,()=>artMenu(a)))}}
 if(tab=="scout"){row(p,"Roster "+S.arts.length+"/"+S.tier+(S.arts.length>=S.tier?". Full: upgrade your studio to sign more.":". Tap a prospect to negotiate."));
 mk(p,"🔍 Scout new talent<small>1 month · replaces the pool with fresh prospects</small>",off||S.en<1,()=>{if(use()){S.pool=[mkP(),mkP(),mkP()];for(let i=0;i<S.stf.ar;i++)S.pool.push(mkP());say("You scouted "+S.pool.length+" new prospects.")}render()});
 S.pool.forEach(a=>mk(p,"🎧 "+a.n+"<small>Talent "+a.t+" · Fame "+Math.round(a.f)+" · Fans "+K(a.fa)+" · Happy "+a.h+" · "+a.sg.length+" songs</small>",off||S.arts.length>=S.tier,()=>nego(a,0)))}
@@ -394,7 +394,7 @@ const DEALS=[
 function enrich(a){if(!a)return a;if(!a.personality){a.personality=pick(PERSONALITIES);a.loyalty=R(45,80);a.ambition=R(35,85);a.scandalRisk=R(5,35);a.pref=pick(GN);a.relationship=R(45,80);a.lastDrama="";}return a}
 function enrichAll(){if(!S)return;[...(S.arts||[]),...(S.pool||[])].forEach(enrich);}
 function initExpansion(){
- S.deals=S.deals||{};S.pub=S.pub||0;S.merch=S.merch||0;S.dist=S.dist||0;S.touring=S.touring||0;S.awards=S.awards||0;S.catalogs=S.catalogs||[];S.trend=S.trend||pick(GN);S.trendStrength=S.trendStrength||R(1,3);S.industryYear=S.industryYear||0;S.rivalHeat=S.rivalHeat||0;S.careerVersion=2;S.hp=S.hp==null?85:S.hp;S.joy=S.joy==null?75:S.joy;S.life=S.life||R(74,92);S.ach=S.ach||[];S.seenEv=S.seenEv||[];S.nSgl=S.nSgl||0;
+ S.deals=S.deals||{};S.pub=S.pub||0;S.merch=S.merch||0;S.dist=S.dist||0;S.touring=S.touring||0;S.awards=S.awards||0;S.catalogs=S.catalogs||[];S.trend=S.trend||pick(GN);S.trendStrength=S.trendStrength||R(1,3);S.industryYear=S.industryYear||0;S.rivalHeat=S.rivalHeat||0;S.careerVersion=2;S.hp=S.hp==null?85:S.hp;S.joy=S.joy==null?75:S.joy;S.life=S.life||R(74,92); S.ach=S.ach||[];S.seenEv=S.seenEv||[];S.nSgl=S.nSgl||0;S.evCD=S.evCD||{};
  enrichAll();
 }
 let saveOff=false;
@@ -407,7 +407,7 @@ $("#continue").onclick=()=>{saveOff=false;if(!loadGame())modal("No usable saved 
 const _renderEncore=render;
 render=function(){_renderEncore();if(S){enrichAll();refreshVisuals();saveGame();}};
 const _artMenuEncore=artMenu;
-artMenu=function(a){enrich(a);const p=a.personality;_artMenuEncore(a);const extra="\n\nPERSONALITY: "+p+"\nAmbition "+a.ambition+" · Loyalty "+a.loyalty+" · Relationship "+a.relationship+"\nCreative preference: "+a.pref+"\nScandal risk: "+a.scandalRisk+"/100";if(modalQ.length)modalQ[modalQ.length-1][0]+=extra;else{const mc=$("#mt");if(mc&&$("#modal").hidden===false)mc.textContent+=extra}};
+artMenu=function(a){enrich(a);const p=a.personality;_artMenuEncore(a);const extra="\n\nPERSONALITY: "+p+"\nAmbition "+a.ambition+" · Loyalty "+a.loyalty+(a.p?"":" · Relationship "+a.relationship)+"\nCreative preference: "+a.pref+"\nScandal risk: "+a.scandalRisk+"/100";if(modalQ.length)modalQ[modalQ.length-1][0]+=extra;else{const mc=$("#mt");if(mc&&$("#modal").hidden===false)mc.textContent+=extra}};
 // Add a new Industry destination without disturbing the original five tabs.
 TT.industry="🌎 Industry & business";
 const _panelEncore=panel;
@@ -485,107 +485,122 @@ const ACH=[
 ];
 function ribbon(){const n=(S.ach||[]).length;if(S.leg>=100)return "👑 Legend of the Industry";if(S.tier>=8&&n>=8)return "🏢 Music Mogul";if(S.albs.length>=10)return "💿 Hitmaker";if(S.leg>=40)return "🌟 Industry Giant";if(n>=5)return "🤝 Beloved Founder";return "🎵 Indie Dreamer"}
 function checkAch(){if(!S||!S.ach||typeof ACH==="undefined")return;ACH.forEach(x=>{if(S.ach.includes(x[0]))return;let ok=0;try{ok=x[3]()}catch(e){}if(ok){S.ach.push(x[0]);say("🏆 Achievement unlocked: "+x[1]+" — "+x[2]+".","star")}})}
-const lf=n=>Math.max(1500,Math.round(T().rec*n));
+const lf=n=>Math.max(1500,Math.round(Math.max(T().rec*n,(S.li||0)*.03*n,T().cost*.01*n)));
+function boost(v,amt){return cl(v+Math.max(1,Math.round(amt*Math.min(1,(100-v)/35))),0,100)}
 const lifeArt=f=>{const l=S.arts.filter(a=>!a.p&&(!f||f(a)));return l.length?pick(l):null};
 const LIFE=[
-{id:"playlist",when:()=>S.albs.length||S.arts.some(a=>(a.rl||0)>0),make:()=>{const fee=lf(2);return["🎧 A playlist editor offers to add your newest track to a big editorial playlist. They ask for a “processing fee” of "+M(fee)+".",[
+{id:"playlist",n:"Playlist offer",when:()=>S.albs.length||S.arts.some(a=>(a.rl||0)>0),make:()=>{const fee=lf(2);return["🎧 A playlist editor offers to add your newest track to a big editorial playlist. They ask for a “processing fee” of "+M(fee)+".",[
 ["Pay the fee",()=>{if(S.cash<fee)return["You can’t cover the fee. The offer fades.","bad"];S.cash-=fee;S.cmp=1;return["Your next release gets a prime playlist spot. It will sell much better.","good"]}],
 ["Send a heartfelt pitch instead",()=>{if(Math.random()<.45){S.cmp=1;return["The editor loves the story and adds the track for free!","star"]}return["The editor says the playlist is full. Maybe next time.","ev"]}],
 ["Pass",()=>"You keep your money and your dignity."]]]}},
-{id:"tax",when:()=>S.cash>150000||S.tot>250000,make:()=>{const fee=lf(2);return["🧾 The tax office is auditing your label’s books.",[
+{id:"tax",n:"Tax audit",when:()=>S.cash>150000||S.tot>250000,make:()=>{const fee=lf(2);return["🧾 The tax office is auditing your label’s books.",[
 ["Hire an accountant ("+M(fee)+")",()=>{if(S.cash<fee)return["You can’t afford an accountant. You handle the papers alone.","bad"];S.cash-=fee;return["The accountant finds nothing wrong. Clean books.","good"]}],
 ["Do the paperwork yourself",()=>{if(Math.random()<.55)return["You find every receipt. The audit ends with no charges.","good"];const f=Math.max(1500,Math.round(S.cash*.04));S.cash-=f;return["You miss a deduction rule. The fine costs "+M(f)+".","bad"]}],
 ["Ignore the letters",()=>{if(Math.random()<.5)return["The tax office drops the case. You got lucky.","ev"];const f=Math.max(2000,Math.round(S.cash*.07));S.cash-=f;return["The ignored letters turn into a fine of "+M(f)+".","bad"]}]]]}},
-{id:"theft",make:()=>{const fee=lf(1.5);return["🥷 Someone broke into the studio overnight and stole gear.",[
+{id:"theft",n:"Studio break-in",make:()=>{const fee=lf(1.5);return["🥷 Someone broke into the studio overnight and stole gear.",[
 ["Claim it on insurance",()=>{if(Math.random()<.65){S.qp=(S.qp||0)+5;return["Insurance covers most of it. You lose a month waiting for new gear.","ev"]}S.cash-=fee;return["The insurer refuses to pay. You replace the gear for "+M(fee)+".","bad"]}],
 ["Replace it now ("+M(fee)+")",()=>{if(S.cash<fee){S.qp=(S.qp||0)+8;return["You can’t afford replacements. You borrow old gear from a friend.","bad"]}S.cash-=fee;return["New gear, same week. Back to work.","good"]}],
 ["Borrow gear from a friend",()=>{S.qp=(S.qp||0)+8;return["You borrow a friend’s old rig. Your next project will sound rough.","ev"]}]]]}},
-{id:"viral",when:()=>S.arts.some(a=>a.fa>=800),make:()=>{const a=lifeArt(x=>x.fa>=800),cost=lf(1);return["📱 A clip of "+a.n+" on stage goes viral overnight. Fans are pouring in.",[
+{id:"viral",n:"Viral clip",when:()=>S.arts.some(a=>a.fa>=800),make:()=>{const a=lifeArt(x=>x.fa>=800),cost=lf(1);return["📱 A clip of "+a.n+" on stage goes viral overnight. Fans are pouring in.",[
 ["Boost it with ads ("+M(cost)+")",()=>{if(S.cash<cost){a.fa=Math.round(a.fa*1.12)+20;return["You can’t afford ads, so the clip spreads on its own. Fans still rise.","ev"]}S.cash-=cost;a.fa=Math.round(a.fa*1.35)+80;a.h=Math.min(100,a.h+5);return[a.n+" gains a wave of new fans.","star"]}],
 ["Let it spread on its own",()=>{a.fa=Math.round(a.fa*1.12)+25;a.f=Math.min(100,a.f+fgn(1,a.f));return["The clip spreads on its own. Steady new fans.","good"]}],
 ["Stay out of it",()=>"You let the moment pass."]]]}},
-{id:"festival",when:()=>S.arts.some(a=>a.fa>=2000),make:()=>{const a=lifeArt(x=>x.fa>=2000),att=Math.min(4e4,Math.max(200,Math.round(a.fa*.05))),g=Math.round(att*14*(8+a.f*.3)*(1-a.r/100)*(1-PT()/100));return["🎪 A summer festival offers "+a.n+" a main-stage slot.",[
+{id:"festival",n:"Festival slot",when:()=>S.arts.some(a=>a.fa>=2000),make:()=>{const a=lifeArt(x=>x.fa>=2000),att=Math.min(4e4,Math.max(200,Math.round(a.fa*.05))),g=Math.round(att*14*(8+a.f*.3)*(1-a.r/100)*(1-PT()/100));return["🎪 A summer festival offers "+a.n+" a main-stage slot.",[
 ["Take the slot",()=>{S.cash+=g;S.tot+=g;a.fa+=Math.round(att*.5);a.f=Math.min(100,a.f+fgn(2,a.f));a.h=Math.min(100,a.h+6);a.relationship=cl((a.relationship||50)+5,0,100);return[a.n+" plays to about "+K(att)+" fans. +"+M(g)+".","good"]}],
 ["Turn it down to keep them recording",()=>{a.h=Math.max(0,a.h-4);a.relationship=cl((a.relationship||50)-6,0,100);return[a.n+" is disappointed, but stays in the studio.","ev"]}]]]}},
-{id:"burnout",when:()=>S.arts.some(a=>!a.p&&a.h<45),make:()=>{const a=lifeArt(x=>x.h<45),fee=lf(.8);return["😮‍💨 "+a.n+" is burnt out and needs a break.",[
-["Give them a paid month off ("+M(fee)+")",()=>{if(S.cash<fee){a.h=Math.max(0,a.h-4);a.relationship=cl((a.relationship||50)-4,0,100);return["You can’t afford the time off. "+a.n+" grumbles back to the desk.","bad"]}S.cash-=fee;a.h=Math.min(100,a.h+18);a.relationship=cl((a.relationship||50)+10,0,100);S.joy=cl((S.joy||75)+3,0,100);return[a.n+" rests and comes back refreshed.","good"]}],
+{id:"burnout",n:"Artist burnout",when:()=>S.arts.some(a=>!a.p&&a.h<45),make:()=>{const a=lifeArt(x=>x.h<45),fee=lf(.8);return["😮‍💨 "+a.n+" is burnt out and needs a break.",[
+["Give them a paid month off ("+M(fee)+")",()=>{if(S.cash<fee){a.h=Math.max(0,a.h-4);a.relationship=cl((a.relationship||50)-4,0,100);return["You can’t afford the time off. "+a.n+" grumbles back to the desk.","bad"]}S.cash-=fee;a.h=Math.min(100,a.h+18);a.relationship=cl((a.relationship||50)+10,0,100);S.joy=boost(S.joy||75,3);return[a.n+" rests and comes back refreshed.","good"]}],
 ["Tell them to push through",()=>{a.h=Math.max(0,a.h-10);a.relationship=cl((a.relationship||50)-8,0,100);return[a.n+" agrees, but their heart isn’t in it.","bad"]}]]]}},
-{id:"wedding",when:()=>S.arts.some(a=>!a.p),make:()=>{const a=lifeArt(),gift=Math.max(500,Math.round(T().rec*.5));return["💍 "+a.n+" is getting married and invites you to the wedding.",[
-["Go with a generous gift ("+M(gift)+")",()=>{if(S.cash<gift)return["You can’t afford a gift. You send your best wishes.","ev"];S.cash-=gift;a.h=Math.min(100,a.h+8);a.relationship=cl((a.relationship||50)+14,0,100);S.joy=cl((S.joy||75)+5,0,100);return["A beautiful wedding. "+a.n+" is touched by your gift.","good"]}],
+{id:"wedding",n:"Wedding invite",when:()=>S.arts.some(a=>!a.p),make:()=>{const a=lifeArt(),gift=Math.max(500,lf(.5));return["💍 "+a.n+" is getting married and invites you to the wedding.",[
+["Go with a generous gift ("+M(gift)+")",()=>{if(S.cash<gift)return["You can’t afford a gift. You send your best wishes.","ev"];S.cash-=gift;a.h=Math.min(100,a.h+8);a.relationship=cl((a.relationship||50)+14,0,100);S.joy=boost(S.joy||75,5);return["A beautiful wedding. "+a.n+" is touched by your gift.","good"]}],
 ["Go with a card",()=>{a.relationship=cl((a.relationship||50)+4,0,100);return["You celebrate with "+a.n+" and the label team.","ev"]}],
 ["Skip it, you’re too busy",()=>{a.relationship=cl((a.relationship||50)-10,0,100);S.joy=cl((S.joy||75)-2,0,100);return[a.n+" notices who showed up.","bad"]}]]]}},
-{id:"solo",when:()=>S.arts.some(a=>!a.p&&a.f>3),make:()=>{const a=lifeArt(x=>x.f>3),fee=Math.round(a.fa*(1.5+a.f/20)+1000),cost=lf(1);return["🎤 "+a.n+" wants to record a solo side project with another label.",[
+{id:"solo",n:"Solo project",when:()=>S.arts.some(a=>!a.p&&a.f>3),make:()=>{const a=lifeArt(x=>x.f>3),fee=Math.round(a.fa*(1.5+a.f/20)+1000),cost=lf(1);return["🎤 "+a.n+" wants to record a solo side project with another label.",[
 ["Let them do it and take a cut",()=>{S.cash+=fee;S.tot+=fee;a.relationship=cl((a.relationship||50)+8,0,100);a.loyalty=cl((a.loyalty||60)+5,0,100);return["The side project pays the label "+M(fee)+". "+a.n+" appreciates the freedom.","good"]}],
 ["Offer to produce it in-house ("+M(cost)+")",()=>{if(S.cash<cost){a.relationship=cl((a.relationship||50)-4,0,100);return["You can’t fund it. "+a.n+" is disappointed.","bad"]}S.cash-=cost;a.relationship=cl((a.relationship||50)+16,0,100);a.h=Math.min(100,a.h+8);S.leg+=1;const nw=mkS(a,{wb:8,pb:6,b:8});a.sg.push(nw);return[a.n+" records it with you. “"+nw.t+"” goes in the vault.","good"]}],
 ["Forbid it",()=>{a.relationship=cl((a.relationship||50)-14,0,100);a.h=Math.max(0,a.h-8);a.loyalty=cl((a.loyalty||60)-10,0,100);return[a.n+" drops the idea, but resents the leash.","bad"]}]]]}},
-{id:"friend",when:()=>S.cash>=20000,make:()=>{const inv=cl(Math.round(S.cash*.1),5000,50000);return["🍻 An old friend asks you to invest in their new bar.",[
-["Invest "+M(inv),()=>{if(S.cash<inv)return["You can’t spare the cash.","bad"];if(Math.random()<.55){const back=Math.round(inv*1.7);S.cash+=back;S.tot+=back;S.joy=cl((S.joy||75)+8,0,100);return["The bar is a hit. Your stake pays back "+M(back)+".","good"]}S.cash-=inv;S.joy=cl((S.joy||75)-6,0,100);return["The bar closes within a year. You lose "+M(inv)+".","bad"]}],
-["Lend half instead ("+M(Math.round(inv/2))+")",()=>{const half=Math.round(inv/2);if(S.cash<half)return["You can’t spare the cash.","bad"];if(Math.random()<.55){const back=Math.round(half*1.7);S.cash+=back;S.tot+=back;S.joy=cl((S.joy||75)+4,0,100);return["The bar does well. Your friend pays you back "+M(back)+".","good"]}S.cash-=half;S.joy=cl((S.joy||75)-3,0,100);return["The bar folds. You lose "+M(half)+".","bad"]}],
+{id:"friend",n:"Bar investment",when:()=>S.cash>=20000,make:()=>{const inv=cl(Math.round(S.cash*.1),5000,50000);return["🍻 An old friend asks you to invest in their new bar.",[
+["Invest "+M(inv),()=>{if(S.cash<inv)return["You can’t spare the cash.","bad"];if(Math.random()<.55){const back=Math.round(inv*1.7);S.cash+=back;S.tot+=back;S.joy=boost(S.joy||75,8);return["The bar is a hit. Your stake pays back "+M(back)+".","good"]}S.cash-=inv;S.joy=cl((S.joy||75)-6,0,100);return["The bar closes within a year. You lose "+M(inv)+".","bad"]}],
+["Lend half instead ("+M(Math.round(inv/2))+")",()=>{const half=Math.round(inv/2);if(S.cash<half)return["You can’t spare the cash.","bad"];if(Math.random()<.55){const back=Math.round(half*1.7);S.cash+=back;S.tot+=back;S.joy=boost(S.joy||75,4);return["The bar does well. Your friend pays you back "+M(back)+".","good"]}S.cash-=half;S.joy=cl((S.joy||75)-3,0,100);return["The bar folds. You lose "+M(half)+".","bad"]}],
 ["Decline politely",()=>{S.joy=cl((S.joy||75)-3,0,100);return["Your friend understands, but the friendship cools a little.","ev"]}]]]}},
-{id:"friendjob",make:()=>{const pay=Math.max(12000,Math.round(T().ov*.25));return["🎓 An old college friend needs work and asks for a job at the label.",[
-["Hire them as your assistant ("+M(pay)+"/yr)",()=>{if(S.cash<pay)return["You can’t fit another salary this year.","bad"];S.cash-=pay;S.joy=cl((S.joy||75)+8,0,100);return["Your friend joins the team and lifts the mood in the office.","good"]}],
-["Offer to mentor them instead",()=>{S.joy=cl((S.joy||75)+3,0,100);return["You meet for coffee each month. They leave with hope.","ev"]}],
+{id:"friendjob",n:"Friend job",when:()=>!S.friendHired,make:()=>{const pay=Math.max(12000,Math.round(Math.max(T().ov*.25,(S.li||0)*.02)));return["🎓 An old college friend needs work and asks for a job at the label.",[
+["Hire them as your assistant ("+M(pay)+"/yr)",()=>{if(S.cash<pay)return["You can’t fit another salary this year.","bad"];S.cash-=pay;S.friendHired=1;S.joy=boost(S.joy||75,8);return["Your friend joins the team full-time and lifts the mood in the office. A small yearly happiness lift follows.","good"]}],
+["Offer to mentor them instead",()=>{S.joy=boost(S.joy||75,3);return["You meet for coffee each month. They leave with hope.","ev"]}],
 ["Say no",()=>{S.joy=cl((S.joy||75)-4,0,100);return["You tell them there’s no room. It stings.","bad"]}]]]}},
-{id:"birthday",make:()=>{const cost=Math.max(1000,Math.round(T().rec*.8));return["🎂 It’s your birthday. The team asks how you want to celebrate.",[
-["Throw a party for the label ("+M(cost)+")",()=>{if(S.cash<cost)return["You can’t cover a party this year. A quiet night at home.","ev"];S.cash-=cost;S.joy=cl((S.joy||75)+12,0,100);S.arts.forEach(a=>{a.h=Math.min(100,a.h+4);a.relationship=cl((a.relationship||50)+4,0,100)});return["The whole roster shows up. A great night.","star"]}],
-["Quiet dinner at home",()=>{S.joy=cl((S.joy||75)+5,0,100);return["Good food, early night. You feel human again.","good"]}],
+{id:"birthday",n:"Birthday",p:1,when:()=>[30,40,50,60,70,80].includes(S.age),make:()=>{const cost=lf(.8);return["🎂 It’s your birthday. The team asks how you want to celebrate.",[
+["Throw a party for the label ("+M(cost)+")",()=>{if(S.cash<cost)return["You can’t cover a party this year. A quiet night at home.","ev"];S.cash-=cost;S.joy=boost(S.joy||75,12);S.arts.forEach(a=>{a.h=Math.min(100,a.h+4);a.relationship=cl((a.relationship||50)+4,0,100)});return["The whole roster shows up. A great night.","star"]}],
+["Quiet dinner at home",()=>{S.joy=boost(S.joy||75,5);return["Good food, early night. You feel human again.","good"]}],
 ["Work through the night",()=>{S.joy=cl((S.joy||75)-6,0,100);S.hp=cl((S.hp||85)-2,0,100);return["You answer emails until 2 a.m. Your inbox is clean. You are not.","ev"]}]]]}},
-{id:"doctor",when:()=>S.age>=40,make:()=>{const fee=lf(1);return["🩺 Your doctor says stress is showing. It’s time to slow down?",[
-["Take up running and better meals",()=>{S.hp=cl((S.hp||85)+R(6,10),0,100);S.joy=cl((S.joy||75)+2,0,100);return["You feel stronger within weeks.","good"]}],
-["See a specialist ("+M(fee)+")",()=>{if(S.cash<fee)return["You can’t afford the specialist. You try to rest more.","ev"];S.cash-=fee;S.hp=cl((S.hp||85)+R(10,16),0,100);return["The specialist builds you a plan. Health improves.","good"]}],
+{id:"doctor",n:"Doctor visit",when:()=>S.age>=40,make:()=>{const fee=lf(1);return["🩺 Your doctor says stress is showing. It’s time to slow down?",[
+["Take up running and better meals",()=>{S.hp=boost(S.hp||85,R(6,10));S.joy=boost(S.joy||75,2);return["You feel stronger within weeks.","good"]}],
+["See a specialist ("+M(fee)+")",()=>{if(S.cash<fee)return["You can’t afford the specialist. You try to rest more.","ev"];S.cash-=fee;S.hp=boost(S.hp||85,R(10,16));return["The specialist builds you a plan. Health improves.","good"]}],
 ["Ignore it, you feel fine",()=>{S.hp=cl((S.hp||85)-R(4,8),0,100);return["You skip the advice. Your body keeps the score.","bad"]}]]]}},
-{id:"anniversary",when:()=>S.yr>=5&&S.yr%5===0,make:()=>{const cost=Math.max(2000,Math.round(T().rec*2));return["🎉 It’s the label’s "+S.yr+"-year anniversary.",[
-["Throw a showcase for fans and press ("+M(cost)+")",()=>{if(S.cash<cost)return["No budget for a party this year. You toast with the team.","ev"];S.cash-=cost;S.leg+=2;S.joy=cl((S.joy||75)+6,0,100);S.arts.forEach(a=>{a.fa=Math.round(a.fa*1.12)+25;a.h=Math.min(100,a.h+3)});return["The showcase makes the trades. Fans and legacy grow.","star"]}],
-["Small toast with the team",()=>{S.joy=cl((S.joy||75)+3,0,100);S.arts.forEach(a=>{a.relationship=cl((a.relationship||50)+3,0,100)});return["A warm night with the people who built this with you.","good"]}],
+{id:"anniversary",n:"Anniversary",when:()=>S.yr>=5&&S.yr%5===0,make:()=>{const cost=lf(2);return["🎉 It’s the label’s "+S.yr+"-year anniversary.",[
+["Throw a showcase for fans and press ("+M(cost)+")",()=>{if(S.cash<cost)return["No budget for a party this year. You toast with the team.","ev"];S.cash-=cost;S.leg+=2;S.joy=boost(S.joy||75,6);S.arts.forEach(a=>{a.fa=Math.round(a.fa*1.12)+25;a.h=Math.min(100,a.h+3)});return["The showcase makes the trades. Fans and legacy grow.","star"]}],
+["Small toast with the team",()=>{S.joy=boost(S.joy||75,3);S.arts.forEach(a=>{a.relationship=cl((a.relationship||50)+3,0,100)});return["A warm night with the people who built this with you.","good"]}],
 ["Skip it, it’s just another year",()=>"You mark the date with a quiet coffee."]]]}},
-{id:"sync",when:()=>S.albs.length>0,make:()=>{const al=S.albs[S.albs.length-1],fee=Math.max(3000,Math.round(al.c*.015+T().rec*2));return["📺 An ad agency wants to license “"+al.t+"” for a car commercial. They offer "+M(fee)+".",[
+{id:"sync",n:"Commercial sync",when:()=>S.albs.length>0,make:()=>{const al=S.albs[S.albs.length-1],fee=Math.max(3000,Math.round(al.c*.015+lf(2)));return["📺 An ad agency wants to license "+al.t+" for a car commercial. They offer "+M(fee)+".",[
 ["Take the deal",()=>{S.cash+=fee;S.tot+=fee;return["The ad plays all summer. The check clears: +"+M(fee)+".","good"]}],
 ["Hold out for a film",()=>{if(Math.random()<.45){S.cash+=fee*2;S.tot+=fee*2;S.leg+=1;return["A film picks up the song for double the fee: +"+M(fee*2)+".","star"]}return["The film falls through. The ad agency moves on.","ev"]}],
 ["Decline, keep the song pure",()=>{S.leg+=1;return["Fans praise your principles. Legacy +1.","good"]}]]]}},
-{id:"charity",when:()=>S.arts.some(a=>a.fa>=500),make:()=>{const a=lifeArt(x=>x.fa>=500),fee=Math.max(2000,Math.round(T().rec*2));return["❤️ A children’s hospital asks "+a.n+" to play a charity show.",[
-["Do it for free",()=>{a.fa=Math.round(a.fa*1.08)+30;a.h=Math.min(100,a.h+6);S.leg+=2;S.joy=cl((S.joy||75)+4,0,100);a.relationship=cl((a.relationship||50)+5,0,100);return[a.n+" plays a moving set. Press praise is warm. Legacy +2.","star"]}],
+{id:"charity",n:"Charity show",when:()=>S.arts.some(a=>a.fa>=500),make:()=>{const a=lifeArt(x=>x.fa>=500),fee=lf(2);return["❤️ A children’s hospital asks "+a.n+" to play a charity show.",[
+["Do it for free",()=>{a.fa=Math.round(a.fa*1.08)+30;a.h=Math.min(100,a.h+6);S.leg+=2;S.joy=boost(S.joy||75,4);a.relationship=cl((a.relationship||50)+5,0,100);return[a.n+" plays a moving set. Press praise is warm. Legacy +2.","star"]}],
 ["Ask for a fee ("+M(fee)+")",()=>{S.cash+=fee;S.tot+=fee;a.fa=Math.round(a.fa*1.03)+10;return["The hospital pays the fee. Some fans call it a bad look.","ev"]}],
 ["Decline",()=>{S.joy=cl((S.joy||75)-2,0,100);return["You pass on the invitation.","ev"]}]]]}},
-{id:"review",when:()=>S.albs.length>0,make:()=>{const al=S.albs[S.albs.length-1];return["📰 A critic calls “"+al.t+"” “forgettable” in a national paper.",[
+{id:"review",n:"Bad review",when:()=>S.albs.length>0,make:()=>{const al=S.albs[S.albs.length-1];return["📰 A critic calls "+al.t+" “forgettable” in a national paper.",[
 ["Fire back online",()=>{if(Math.random()<.5){S.leg+=1;const a=lifeArt();if(a){a.fa=Math.round(a.fa*1.06)+20;a.h=Math.min(100,a.h+4)}return["Your clapback goes viral. The album gets a second look.","star"]}S.joy=cl((S.joy||75)-3,0,100);return["It turns into an ugly feud. The press enjoys it more than you do.","bad"]}],
-["Take the high road",()=>{S.leg+=1;S.joy=cl((S.joy||75)+2,0,100);return["You let the work answer. Legacy +1.","good"]}],
-["Frame the review and laugh",()=>{S.joy=cl((S.joy||75)+5,0,100);return["You hang it in the studio kitchen. The team loves it.","good"]}]]]}},
-{id:"feud",when:()=>S.arts.filter(a=>!a.p).length>=2,make:()=>{const l=S.arts.filter(a=>!a.p),a=l[R(0,l.length-1)],b2=l.filter(x=>x!==a),b=b2[R(0,b2.length-1)];return["😤 "+a.n+" and "+b.n+" had a screaming match over studio time.",[
-["Mediate",()=>{a.relationship=cl((a.relationship||50)+6,0,100);b.relationship=cl((b.relationship||50)+6,0,100);a.h=Math.min(100,a.h+4);b.h=Math.min(100,b.h+4);S.joy=cl((S.joy||75)+2,0,100);return["You sit them both down and split the calendar fairly. Peace returns.","good"]}],
+["Take the high road",()=>{S.leg+=1;S.joy=boost(S.joy||75,2);return["You let the work answer. Legacy +1.","good"]}],
+["Frame the review and laugh",()=>{S.joy=boost(S.joy||75,5);return["You hang it in the studio kitchen. The team loves it.","good"]}]]]}},
+{id:"feud",n:"Studio feud",when:()=>S.arts.filter(a=>!a.p).length>=2,make:()=>{const l=S.arts.filter(a=>!a.p),a=l[R(0,l.length-1)],b2=l.filter(x=>x!==a),b=b2[R(0,b2.length-1)];return["😤 "+a.n+" and "+b.n+" had a screaming match over studio time.",[
+["Mediate",()=>{a.relationship=cl((a.relationship||50)+6,0,100);b.relationship=cl((b.relationship||50)+6,0,100);a.h=Math.min(100,a.h+4);b.h=Math.min(100,b.h+4);S.joy=boost(S.joy||75,2);return["You sit them both down and split the calendar fairly. Peace returns.","good"]}],
 ["Side with "+a.n,()=>{a.relationship=cl((a.relationship||50)+8,0,100);b.relationship=cl((b.relationship||50)-12,0,100);b.h=Math.max(0,b.h-6);b.loyalty=cl((b.loyalty||60)-6,0,100);return[b.n+" storms off. "+a.n+" appreciates the backing.","ev"]}],
 ["Let them sort it out",()=>{a.relationship=cl((a.relationship||50)-3,0,100);b.relationship=cl((b.relationship||50)-3,0,100);S.joy=cl((S.joy||75)-2,0,100);return["The argument simmers for weeks and drains the whole studio.","bad"]}]]]}},
-{id:"lateidea",when:()=>S.arts.some(a=>!a.p),make:()=>{const a=lifeArt(),cost=Math.max(500,Math.round(T().rec*.4)),nw=mkS(a,{wb:12,pb:8,b:10});return["🌙 "+a.n+" wrote a new song overnight and wants to record it right now.",[
+{id:"lateidea",n:"Late-night idea",when:()=>S.arts.some(a=>!a.p),make:()=>{const a=lifeArt(),cost=lf(.4),nw=mkS(a,{wb:12,pb:8,b:10});return["🌙 "+a.n+" wrote a new song overnight and wants to record it right now.",[
 ["Book a late session ("+M(cost)+")",()=>{if(S.cash<cost)return["No budget for a late session. The idea waits.","ev"];S.cash-=cost;a.sg.push(nw);a.h=Math.min(100,a.h+4);a.relationship=cl((a.relationship||50)+4,0,100);return[a.n+" cuts “"+nw.t+"” ("+sr(nw.r)+" "+nw.r+"). It’s in the vault.","good"]}],
 ["Save it for the next session",()=>{a.h=Math.max(0,a.h-3);a.relationship=cl((a.relationship||50)-2,0,100);return["The spark fades a little by morning.","ev"]}]]]}},
-{id:"romance",make:()=>["💘 You meet someone interesting at a show afterparty.",[
-["Ask them out",()=>{if(Math.random()<.7){S.joy=cl((S.joy||75)+10,0,100);return["You’ve been seeing each other for months. Life feels lighter.","star"]}S.joy=cl((S.joy||75)-4,0,100);return["They turn you down gently. Ouch.","bad"]}],
-["Head home early",()=>{S.hp=cl((S.hp||85)+2,0,100);return["You get a full night of sleep.","ev"]}]]]},
-{id:"sponsor",when:()=>S.arts.some(a=>a.f>=25),make:()=>{const a=lifeArt(x=>x.f>=25),fee=Math.max(3000,Math.round(a.fa*.3+a.f*120));return["🥤 A soft-drink brand offers "+a.n+" a sponsorship worth "+M(fee)+".",[
+{id:"romance",n:"Afterparty",make:()=>["💘 You meet someone interesting at a show afterparty.",[
+["Ask them out",()=>{if(Math.random()<.7){S.joy=boost(S.joy||75,10);return["You’ve been seeing each other for months. Life feels lighter.","star"]}S.joy=cl((S.joy||75)-4,0,100);return["They turn you down gently. Ouch.","bad"]}],
+["Head home early",()=>{S.hp=boost(S.hp||85,2);return["You get a full night of sleep.","ev"]}]]]},
+{id:"sponsor",n:"Sponsorship",when:()=>S.arts.some(a=>a.f>=25),make:()=>{const a=lifeArt(x=>x.f>=25),fee=Math.max(3000,Math.round(a.fa*.3+a.f*120));return["🥤 A soft-drink brand offers "+a.n+" a sponsorship worth "+M(fee)+".",[
 ["Sign the deal",()=>{S.cash+=fee;S.tot+=fee;a.h=Math.min(100,a.h+6);a.relationship=cl((a.relationship||50)+4,0,100);return[a.n+" fronts the campaign. The check clears: +"+M(fee)+".","good"]}],
 ["Demand more money",()=>{if(Math.random()<.5){const f2=Math.round(fee*1.5);S.cash+=f2;S.tot+=f2;return["The brand blinks first and pays "+M(f2)+".","star"]}return["The brand walks away. No deal.","ev"]}],
 ["Decline, it’s not their image",()=>{a.relationship=cl((a.relationship||50)+3,0,100);return[a.n+" respects the call.","ev"]}]]]}},
-{id:"pipe",make:()=>{const fee=Math.max(1500,Math.round(T().rec*3));return["💧 A pipe bursts in the studio overnight.",[
+{id:"pipe",n:"Burst pipe",make:()=>{const fee=lf(3);return["💧 A pipe bursts in the studio overnight.",[
 ["Repair it properly ("+M(fee)+")",()=>{if(S.cash<fee){S.qp=(S.qp||0)+6;return["You can’t afford a proper repair. Buckets and towels will have to do.","bad"]}S.cash-=fee;return["The plumber fixes the pipe. Dry floors, clean tape.","good"]}],
 ["Cut corners",()=>{S.qp=(S.qp||0)+10;return["The quick patch holds for now. Your next album will suffer.","bad"]}],
 ["Claim on insurance",()=>{if(Math.random()<.5)return["Insurance covers the repair. Lucky break.","good"];const f=Math.round(fee*.6);S.cash-=f;return["The insurer pays only part. You cover "+M(f)+".","bad"]}]]]}},
-{id:"raise",when:()=>S.arts.some(a=>!a.p&&(a.rl||0)>0),make:()=>{const a=lifeArt(x=>(x.rl||0)>0),bonus=Math.round(BM()*.4);return[a.n+" wants a bigger cut after their last release.",[
+{id:"raise",n:"Bigger cut",when:()=>S.arts.some(a=>!a.p&&(a.rl||0)>0),make:()=>{const a=lifeArt(x=>(x.rl||0)>0),bonus=Math.round(BM()*.4);return[a.n+" wants a bigger cut after their last release.",[
 ["Grant +5% ("+(a.r+5)+"%)",()=>{a.r+=5;a.h=Math.min(100,a.h+8);a.relationship=cl((a.relationship||50)+6,0,100);return[a.n+" is thrilled with the new deal.","good"]}],
 ["Offer a one-time bonus ("+M(bonus)+")",()=>{if(S.cash<bonus)return["You can’t afford the bonus. "+a.n+" is unconvinced.","bad"];S.cash-=bonus;a.h=Math.min(100,a.h+5);return[a.n+" takes the bonus and drops the issue.","ev"]}],
-["Refuse",()=>{a.h=Math.max(0,a.h-10);a.relationship=cl((a.relationship||50)-8,0,100);return[a.n+" is furious.","bad"]}]]]}}
+["Refuse",()=>{a.h=Math.max(0,a.h-10);a.relationship=cl((a.relationship||50)-8,0,100);return[a.n+" is furious.","bad"]}]]]}},
+{id:"midlife",n:"Midlife check-in",p:1,when:()=>S.age>=42&&S.age<=50,cd:10,make:()=>{const cost=lf(3);return["🌿 You wake up and ask if the label still fits the life you want.",[
+["Take a two-week sabbatical ("+M(cost)+")",()=>{if(S.cash<cost)return["You can’t afford the time away. You settle for long walks.","ev"];S.cash-=cost;S.hp=boost(S.hp==null?85:S.hp,8);S.joy=boost(S.joy==null?75:S.joy,14);return["You come back rested with a clear head. Health and happiness rise.","good"]}],
+["Channel it into the label",()=>{S.joy=cl((S.joy||75)-4,0,100);S.leg+=2;return["You throw yourself into the work. Legacy +2, happiness −4.","ev"]}],
+["Book a few therapy sessions",()=>{const fee=lf(.8);if(S.cash<fee)return["You can’t cover the sessions right now.","ev"];S.cash-=fee;S.hp=boost(S.hp==null?85:S.hp,4);S.joy=boost(S.joy==null?75:S.joy,10);return["Talking helps. You sleep better and think clearer.","good"]}]]]}},
+{id:"retire",n:"Retirement question",p:1,when:()=>S.age>=65,cd:10,make:()=>["🏅 A trade magazine asks how long you plan to keep running the label.",[
+["Keep working, I love it",()=>{S.joy=boost(S.joy==null?75:S.joy,5);S.leg+=1;return["You tell them you’ll stop when the songs stop. Legacy +1.","good"]}],
+["Plan a slow handover",()=>{S.joy=boost(S.joy==null?75:S.joy,6);S.hp=boost(S.hp==null?85:S.hp,4);return["You start training a successor. The work gets lighter.","good"]}],
+["Say you’re ready to step back",()=>{S.joy=boost(S.joy==null?75:S.joy,8);S.hp=boost(S.hp==null?85:S.hp,5);S.leg+=2;return["The piece runs with a warm headline. You feel at peace.","star"]}]]]}
 ];
 function lifeEvents(){
 if(!S||S.ended)return;
 const elig=()=>LIFE.filter(e=>!e.when||e.when());
-const n=2+(Math.random()<.3?1:0);
 if(!S.seenEv)S.seenEv=[];
-let pool=elig().filter(e=>!S.seenEv.includes(e.id));
-while(pool.length<n&&S.seenEv.length){S.seenEv.shift();pool=elig().filter(e=>!S.seenEv.includes(e.id))}
-for(let i=0;i<n&&pool.length;i++){
- const e=pool.splice(R(0,pool.length-1),1)[0];
+if(!S.evCD)S.evCD={};
+const cool=e=>S.evCD[e.id]||0;
+const n=2+(Math.random()<.3?1:0);
+let pool=elig().filter(e=>S.yr>=cool(e)&&!S.seenEv.includes(e.id));
+const chosen=[];
+pool.filter(e=>e.p).forEach(e=>{if(chosen.length<n)chosen.push(e)});
+pool=pool.filter(e=>!chosen.includes(e));
+while(chosen.length<n&&pool.length){const e=pool.splice(R(0,pool.length-1),1)[0];chosen.push(e)}
+chosen.forEach(e=>{
+ S.evCD[e.id]=S.yr+(e.cd||R(5,8));
  S.seenEv.push(e.id);if(S.seenEv.length>8)S.seenEv.shift();
- let parts;try{parts=e.make()}catch(err){continue}
- modal(parts[0],parts[1].map(c=>[c[0],()=>{const out=c[1]();if(typeof out==="string")say(out,"ev");else if(out&&out.length)say(out[0],out[1]||"ev");render()}]));
-}
+ let parts;try{parts=e.make()}catch(err){return}
+ const tag=(e.n||"Life event")+": ";
+ modal(parts[0],parts[1].map(c=>[c[0],()=>{const out=c[1]();if(typeof out==="string")say(tag+out,"ev");else if(out&&out.length)say(tag+out[0],out[1]||"ev");render()}]));
+});
 }
 const _renderLife=render;
 render=function(){_renderLife();if(S){checkAch();saveGame()}};
@@ -600,12 +615,13 @@ yearEnd=function(){
  if(!S||S.ended)return;
  _yearEndLife();
  if(S.ended)return;
- const agePen=S.age>=75?3:S.age>=65?2:S.age>=55?1:0;
- S.hp=cl((S.hp==null?85:S.hp)+R(0,2)-agePen,0,100);
+ const hpChg=S.age>=75?-R(3,4):S.age>=65?-R(2,3):S.age>=55?-R(1,2):S.age>=40?-R(0,1):R(0,2);
+ S.hp=cl((S.hp==null?85:S.hp)+hpChg,0,100);
  if(S.cash<0){S.joy=cl((S.joy==null?75:S.joy)-6,0,100);say("💸 Money trouble is wearing you down. Happiness −6.","bad")}
- else S.joy=cl((S.joy==null?75:S.joy)+(S.age>=60?-1:1)+R(0,2),0,100);
+ else S.joy=cl((S.joy==null?75:S.joy)+(S.age>=60?R(-3,-1):R(-2,0))+(S.friendHired?1:0),0,100);
  if(S.hp<30)say("❤️‍🩹 Your health is low. Take a break, or see a doctor.","bad");
  if(S.hp<=0||S.age>=(S.life||80)){end("You passed away at age "+S.age+", with the label by your side. Your music lives on.");return}
+ if(S.hp<25&&Math.random()<(25-S.hp)/60){end("Your health gave out at age "+S.age+". The label carries your name forward.");return}
  lifeEvents();
  render();
 };
