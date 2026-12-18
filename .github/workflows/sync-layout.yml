@@ -1,0 +1,29 @@
+name: sync-layout
+on:
+  push:
+    paths:
+      - apply_layout.py
+permissions:
+  contents: write
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Apply layout update
+        run: |
+          set -e
+          python3 apply_layout.py
+          test "$(wc -c < encore_record_label_tycoon.html)" = "83043"
+          test "$(sha256sum encore_record_label_tycoon.html | cut -d' ' -f1)" = "1ecb2dc4ff4e37e48495b3b49935efec747dc9f4ed0232cd02e477159a7993d1"
+      - name: Commit and push
+        run: |
+          set -e
+          git config user.name "Freebuff"
+          git config user.email "freebuff@users.noreply.github.com"
+          rm -f apply_layout.py .github/workflows/sync-layout.yml
+          git add -A
+          git commit -m "Rework app layout: single scrolling body, section views, cleaner top bar, nav and stat tiles"
+          git push
