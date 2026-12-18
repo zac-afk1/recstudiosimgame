@@ -1,0 +1,18 @@
+ / YOUR IDENTITY</div>
+<div class="logo-preview" id="logoPreview"><div class="logo-mark" id="previewMark">✦</div><div class="logo-wording"><b id="previewName">YOUR LABEL</b><small>INDEPENDENT RECORDS</small></div></div>
+<div class="field-label">Choose your emblem</div>
+<div class="logo-options" id="logoSymbols">
+<button type="button" class="logo-option selected" data-symbol="✦">✦</button><button type="button" class="logo-option" data-symbol="◉">◉</button><button type="button" class="logo-option" data-symbol="♫">♫</button><button type="button" class="logo-option" data-symbol="◆">◆</button><button type="button" class="logo-option" data-symbol="✹">✹</button><button type="button" class="logo-option" data-symbol="◈">◈</button><button type="button" class="logo-option" data-symbol="♛">♛</button><button type="button" class="logo-option" data-symbol="⟁">⟁</button>
+</div>
+<div class="field-label">Logo shape</div><div class="logo-options" id="logoShapes" style="grid-template-columns:repeat(3,1fr)"><button type="button" class="logo-option selected" data-shape="rounded">Rounded</button><button type="button" class="logo-option" data-shape="circle">Circle</button><button type="button" class="logo-option" data-shape="shield">Shield</button></div><div class="field-label">Typography</div><div class="logo-options" id="logoFonts" style="grid-template-columns:repeat(3,1fr)"><button type="button" class="logo-option selected" data-font="modern">Modern</button><button type="button" class="logo-option" data-font="serif">Classic</button><button type="button" class="logo-option" data-font="mono">Studio</button></div><div class="field-label">Brand color</div>
+<div class="logo-colors" id="logoColors">
+<button type="button" class="color-option selected" data-color="#e0245e" aria-label="Crimson" style="--swatch:#e0245e"></button><button type="button" class="color-option" data-color="#2563eb" aria-label="Electric blue" style="--swatch:#2563eb"></button><button type="button" class="color-option" data-color="#7c3aed" aria-label="Royal purple" style="--swatch:#7c3aed"></button><button type="button" class="color-option" data-color="#0f766e" aria-label="Emerald" style="--swatch:#0f766e"></button><button type="button" class="color-option" data-color="#c08a28" aria-label="Gold" style="--swatch:#c08a28"></button><button type="button" class="color-option" data-color="#25232d" aria-label="Midnight" style="--swatch:#25232d"></button>
+</div>
+</div>
+<div class="launch-note">You start with <b>$100,000</b>, a closet studio, and one artist: you.</div>
+<button class="go" id="start">Found my label <span>→</span></button>
+<button class="go continue-btn" id="continue" style="display:none">Continue saved career</button>
+<div class="setup-foot">BUILD YOUR SOUND. BUILD YOUR LEGACY.</div>
+</div>
+<div id="game" hidden>
+<header><div class="av">📀<i id="rkb"></i></div><div class="hd" id="hd"><b id="nm"></b><span id="rk"></span></div><button class="ib" id="hl" aria-label="Hall of fame">🏆</button><div class="cp"><div id="cash"></div><i id="fl"></i></div></header>
