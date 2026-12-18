@@ -1,0 +1,7 @@
+$("#start").onclick=()=>{const n=$("#name").value.trim()||"Alex Rivers";S={name:n,labelName:document.querySelector("#labelName").value.trim()||n+" Records",logo:{symbol:chosenSymbol,color:chosenColor,shape:chosenShape,font:chosenFont},age:22,yr:1,cash:1e5,leg:0,tier:1,stu:0,eng:0,pro:[],stf:{ar:0,mk:0,tm:0,sw:0},cp:{},ro:[],neg:0,tot:0,t0:0,yrev:0,riv:mkR(),arts:[{n,t:30,f:0,h:100,r:0,L:99,y:0,e:0,d:0,p:1,gn:pick(GN),fa:30,rl:0,vd:0}],pool:[],albs:[],en:12,cmp:0,qp:0,li:0,ended:0};S.pool=[mkP(),mkP(),mkP()];S.arts[0].sg=Array.from({length:6},()=>mkS(S.arts[0]));tab=null;
+$("#setup").hidden=true;$("#game").hidden=false;$("#log").innerHTML="";
+say("— Year 1 —","yr");say("You opened "+S.labelName+" in a closet studio with $100,000 and one artist: you.");say("Each year has 12 months. Songwriting, singles, videos, scouting and marketing take a month; albums and tours take two. Sign talent in the Scout tab and negotiate the deal.","ev");render()};
+$("#age").onclick=()=>{if(!S.ended)yearEnd()};
+document.querySelectorAll(".nv").forEach(b=>b.onclick=()=>{tab=tab==b.dataset.t?null:b.dataset.t;render()});
+$("#hl").onclick=()=>{tab=tab=="hall"?null:"hall";render()};$("#hd").onclick=()=>{tab=tab=="label"?null:"label";render()};$("#sc2").onclick=()=>{tab=null;render()};$(".av").onclick=board;$(".cp").onclick=money;
+
