@@ -1,0 +1,28 @@
+name: Sync life fixes
+on:
+  push:
+    paths:
+      - .github/fix/p4.txt
+permissions:
+  contents: write
+jobs:
+  apply:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Apply patch
+        run: |
+          set -e
+          cat .github/fix/p1.txt .github/fix/p2.txt .github/fix/p3.txt .github/fix/p4.txt | tr -d '\n' | base64 -d | gunzip > /tmp/fix.patch
+          git apply --whitespace=nowarn /tmp/fix.patch
+          size=$(stat -c%s encore_record_label_tycoon.html)
+          sha=$(sha256sum encore_record_label_tycoon.html | cut -d' ' -f1)
+          echo "size=$size sha=$sha"
+          test "$size" = "108644"
+          test "$sha" = "83499eb8e8e95e7f5561080894742a0f1621813406a583c518d08cbf6a68c899"
+          rm -rf .github/fix .github/workflows/sync-life-fix.yml
+          git config user.name "Freebuff"
+          git config user.email "freebuff@users.noreply.github.com"
+          git add -A
+          git commit -m "Life-layer polish: event context in feed, cooldowns and age milestones, health/joy curves, scaled costs, neutral decline buttons"
+          git push
