@@ -1,0 +1,39 @@
+name: Join game parts
+on:
+  push:
+    branches: [main]
+    paths:
+      - .github/workflows/join-game.yml
+permissions:
+  contents: write
+jobs:
+  join:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Join and commit
+        run: |
+          python3 - <<'EOF'
+          import pathlib, shutil, subprocess
+          root = pathlib.Path('.').resolve()
+          s = ''.join((root/'parts'/('%02d.txt' % i)).read_text(encoding='utf-8') for i in range(1, 27))
+          reps = [
+            ('document.querySelectorAll(".logo-option").forEach(b=>b.addEventListener("click",()=>{document.querySelectorAll(".logo-option").forEach(x=>x.classList.remove("selected"));', 'document.querySelectorAll("#logoSymbols .logo-option").forEach(b=>b.addEventListener("click",()=>{document.querySelectorAll("#logoSymbols .logo-option").forEach(x=>x.classList.remove("selected"));'),
+            ('logo:{symbol:chosenSymbol,color:chosenColor', 'logo:{symbol:chosenSymbol||"✦",color:chosenColor'),
+            ('S.logo.font=S.logo.font||"modern";initExpansion();', 'S.logo.font=S.logo.font||"modern";S.logo.symbol=S.logo.symbol||"✦";S.pool=S.pool||[];S.ro=S.ro||[];S.albs=S.albs||[];S.cp=S.cp||{};S.pro=S.pro||[];S.stf=S.stf||{ar:0,mk:0,tm:0,sw:0};S.riv=S.riv||mkR();initExpansion();'),
+            ('function saveGame(){try{if(S&&S.ended)', 'let saveOff=false;\nfunction saveGame(){if(saveOff)return;try{if(S&&S.ended)'),
+            ('["Delete save",()=>{localStorage.removeItem(SAVE_KEY);', '["Delete save",()=>{saveOff=true;localStorage.removeItem(SAVE_KEY);'),
+            ('$("#start").onclick=()=>{_startEncore();initExpansion();', '$("#start").onclick=()=>{saveOff=false;_startEncore();initExpansion();'),
+            ('$("#continue").onclick=()=>{if(!loadGame())', '$("#continue").onclick=()=>{saveOff=false;if(!loadGame())'),
+            ('_launch(r);const factor=r.a.gn===S.trend?', '_launchEncore(r);const factor=r.a.gn===S.trend?'),
+          ]
+          for a, b in reps:
+              assert s.count(a) == 1, a[:50]
+              s = s.replace(a, b)
+          out = s.encode('utf-8')
+          assert len(out) == 72459, len(out)
+          (root/'encore_record_label_tycoon.html').write_bytes(out)
+          shutil.rmtree(root/'parts')
+          for cmd in (['git','config','user.name','github-actions[bot]'], ['git','config','user.email','41898282+github-actions[bot]@users.noreply.github.com'], ['git','add','-A'], ['git','commit','-m','Join parts into encore_record_label_tycoon.html and fix first-pass bugs'], ['git','push','origin','HEAD:main']):
+              subprocess.run(cmd, check=True)
+          EOF
